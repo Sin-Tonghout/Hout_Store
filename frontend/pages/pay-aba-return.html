@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Confirming payment...</title>
+  <title>Confirming payment... | Hout Store</title>
   <link rel="stylesheet" href="/css/output.css" />
 </head>
-<body class="flex min-h-screen items-center justify-center bg-slate-50 text-slate-800 antialiased">
-  <div id="pay-aba-return-root" class="text-center">
-    <p class="text-lg font-medium text-slate-800">Confirming your payment...</p>
+<body class="flex min-h-screen items-center justify-center px-5 text-ink antialiased">
+  <div id="pay-aba-return-root" class="w-full max-w-md" role="status" aria-live="polite">
+    <div class="rounded-3xl border border-border bg-surface p-10 text-center shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)]">
+      <p class="text-lg font-bold text-ink">Confirming your payment...</p>
+    </div>
   </div>
 
   <script type="module" src="/js/pay-aba-return.js"></script>

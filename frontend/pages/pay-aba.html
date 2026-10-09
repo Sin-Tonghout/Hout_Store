@@ -6,9 +6,16 @@
   <title>Pay with ABA PayWay | Hout Store</title>
   <link rel="stylesheet" href="/css/output.css" />
 </head>
-<body class="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 text-slate-800 antialiased">
-  <div id="aba-qr-root" class="w-full max-w-xl"></div>
-<div id="site-footer"></div>
+<body class="flex min-h-screen flex-col text-ink antialiased">
+  <div id="site-header" class="sticky top-0 z-40 min-h-16"></div>
+
+  <main class="flex flex-1 items-center justify-center px-5 py-10">
+    <div id="aba-qr-root" class="w-full max-w-md"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="/js/navbar.js"></script>
   <script type="module" src="/js/pay-aba.js"></script>
 </body>
 </html>

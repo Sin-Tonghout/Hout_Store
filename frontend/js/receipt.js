@@ -1,4 +1,5 @@
 import { esc, formatPrice, formatDate } from './ui.js';
+import { icon } from './icons.js';
 
 const SIZE_KEY = 'receipt_paper_size';
 
@@ -18,10 +19,10 @@ function saveSize(size) {
 function sizeToggleHtml(size) {
   const option = (value, label) => {
     const active = size === value;
-    return `<button type="button" data-size="${value}"
-      class="rounded-lg px-3 py-1.5 text-sm font-medium ${active ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}">${label}</button>`;
+    return `<button type="button" data-size="${value}" aria-pressed="${active}"
+      class="rounded-lg px-4 py-1.5 text-sm font-bold transition duration-150 active:scale-95 ${active ? 'bg-primary-500 text-white' : 'text-ink-2 hover:bg-surface hover:text-primary-600'}">${label}</button>`;
   };
-  return `<div class="no-print inline-flex gap-1 rounded-lg border border-slate-300 bg-slate-50 p-1">
+  return `<div class="no-print inline-flex gap-1 rounded-xl border-2 border-border bg-surface-2 p-1" role="group" aria-label="Paper size">
     ${option('a4', 'A4')}
     ${option('thermal', '80mm')}
   </div>`;
@@ -40,20 +41,20 @@ function paperHtml(receipt, size, showEmail) {
     .join('');
 
   return `<div id="receipt-paper" data-size="${size}"
-    class="mx-auto rounded-xl border border-slate-200 bg-white p-8 font-mono text-slate-800 shadow-sm">
+    class="mx-auto rounded-2xl border border-border bg-white p-8 font-mono text-ink shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
     <div class="text-center">
       <p class="receipt-store-name text-lg font-bold tracking-wide">${esc(store.name)}</p>
-      ${store.tagline ? `<p class="text-xs text-slate-500">${esc(store.tagline)}</p>` : ''}
+      ${store.tagline ? `<p class="text-xs text-muted">${esc(store.tagline)}</p>` : ''}
     </div>
 
-    <div class="my-4 border-t border-dashed border-slate-300"></div>
+    <div class="my-4 border-t border-dashed border-border"></div>
 
     <div class="space-y-1">
       <p>Order: ${esc(order.order_number)}</p>
       <p>Date: ${esc(formatDate(order.created_at))}</p>
     </div>
 
-    <div class="my-4 border-t border-dashed border-slate-300"></div>
+    <div class="my-4 border-t border-dashed border-border"></div>
 
     <div class="space-y-1">
       <p>Customer:</p>
@@ -61,13 +62,13 @@ function paperHtml(receipt, size, showEmail) {
       ${showEmail && order.customer_email ? `<p>${esc(order.customer_email)}</p>` : ''}
     </div>
 
-    <div class="my-4 border-t border-dashed border-slate-300"></div>
+    <div class="my-4 border-t border-dashed border-border"></div>
 
     <table class="w-full">
       <tbody>${rowsHtml}</tbody>
     </table>
 
-    <div class="my-4 border-t border-dashed border-slate-300"></div>
+    <div class="my-4 border-t border-dashed border-border"></div>
 
     <table class="w-full">
       <tbody>
@@ -77,7 +78,7 @@ function paperHtml(receipt, size, showEmail) {
       </tbody>
     </table>
 
-    <div class="my-4 border-t border-dashed border-slate-300"></div>
+    <div class="my-4 border-t border-dashed border-border"></div>
 
     <div class="space-y-1">
       <p>Payment: ${esc(payment ? payment.method_label : '-')}</p>
@@ -85,9 +86,16 @@ function paperHtml(receipt, size, showEmail) {
       <p>Status: PAID</p>
     </div>
 
-    <div class="my-4 border-t border-dashed border-slate-300"></div>
+    <div class="my-4 border-t border-dashed border-border"></div>
 
-    <p class="text-center text-xs text-slate-500">${esc(store.footer)}</p>
+    <p class="text-center text-xs text-muted">${esc(store.footer)}</p>
+  </div>`;
+}
+
+function skeletonHtml() {
+  return `<div class="no-print" aria-busy="true">
+    <div class="mb-4 flex justify-center"><div class="h-11 w-40 animate-pulse rounded-xl bg-surface-2 motion-reduce:animate-none"></div></div>
+    <div class="mx-auto h-96 max-w-[480px] animate-pulse rounded-2xl bg-surface-2 motion-reduce:animate-none"></div>
   </div>`;
 }
 
@@ -95,7 +103,7 @@ function paperHtml(receipt, size, showEmail) {
 // on error). `fetchReceipt` gets the data, so the same renderer works for
 // both /api/orders/:id/receipt and the admin route.
 export async function renderReceipt(root, fetchReceipt, { backUrl, showEmail = false } = {}) {
-  root.innerHTML = '<p class="py-10 text-center text-slate-500">Loading...</p>';
+  root.innerHTML = skeletonHtml();
 
   let receipt;
   try {
@@ -106,9 +114,10 @@ export async function renderReceipt(root, fetchReceipt, { backUrl, showEmail = f
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
       return null;
     }
-    root.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-      <p class="text-lg font-semibold text-slate-800">${esc(err.status === 404 ? 'Order not found' : err.status === 409 ? 'This order is not paid yet' : err.message)}</p>
-      ${backUrl ? `<a href="${backUrl}" class="mt-4 inline-block text-sm font-medium text-indigo-600 hover:underline">Back</a>` : ''}
+    root.innerHTML = `<div class="mx-auto max-w-md rounded-2xl border border-dashed border-border bg-surface px-6 py-12 text-center">
+      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-500/15 text-accent-600">${icon('alert', 'h-7 w-7')}</span>
+      <p class="mt-4 text-lg font-extrabold text-ink">${esc(err.status === 404 ? 'Order not found' : err.status === 409 ? 'This order is not paid yet' : err.message)}</p>
+      ${backUrl ? `<a href="${backUrl}" class="btn-primary mt-5 inline-flex">Back</a>` : ''}
     </div>`;
     return null;
   }

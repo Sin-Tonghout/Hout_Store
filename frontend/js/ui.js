@@ -8,7 +8,6 @@ const HTML_ESCAPES = {
   "'": "&#39;",
 };
 
-// Always escape data before putting it inside HTML (prevents XSS)
 export function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 }
@@ -29,13 +28,32 @@ export function formatFileSize(bytes) {
   return `${size.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-const PLACEHOLDER_COLORS = [
-  'bg-indigo-500',
-  'bg-sky-500',
-  'bg-emerald-500',
-  'bg-amber-500',
-  'bg-rose-500',
-  'bg-cyan-600',
+// ---------- Icons ----------
+
+const svg = (body, cls = "h-4 w-4") =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${body}</svg>`;
+
+export const ICONS = {
+  arrowRight: (cls) => svg(`<path d="M5 12h14M13 6l6 6-6 6"/>`, cls),
+  arrowLeft: (cls) => svg(`<path d="M19 12H5M11 18l-6-6 6-6"/>`, cls),
+  search: (cls) => svg(`<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>`, cls),
+  x: (cls) => svg(`<path d="M18 6 6 18M6 6l12 12"/>`, cls),
+  check: (cls) => svg(`<path d="M20 6 9 17l-5-5"/>`, cls),
+  package: (cls) =>
+    svg(
+      `<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>`,
+      cls
+    ),
+};
+
+// ---------- Cover / product card ----------
+
+const PLACEHOLDER_STYLES = [
+  { bg: "bg-primary-500", text: "text-white" },
+  { bg: "bg-secondary-500", text: "text-white" },
+  { bg: "bg-accent-500", text: "text-white" },
+  { bg: "bg-ink", text: "text-white" },
+  { bg: "bg-highlight-500", text: "text-ink" },
 ];
 
 function initials(name) {
@@ -51,81 +69,182 @@ function initials(name) {
 // Cover image, or a solid-color placeholder when the product has no image yet
 export function coverHtml(product, compact = false) {
   if (product.cover_image) {
-    return `<img src="${esc(product.cover_image)}" alt="${esc(product.name)}" loading="lazy" class="h-full w-full object-cover" />`;
+    return `<img src="${esc(product.cover_image)}" alt="${esc(product.name)}" loading="lazy"
+      class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105" />`;
   }
-  const color = PLACEHOLDER_COLORS[product.id % PLACEHOLDER_COLORS.length];
-  const textSize = compact ? 'text-sm' : 'text-4xl';
-  return `<div class="flex h-full w-full items-center justify-center ${color}">
-    <span class="${textSize} font-bold text-white/90">${esc(initials(product.name))}</span>
+  const style = PLACEHOLDER_STYLES[product.id % PLACEHOLDER_STYLES.length];
+  const textSize = compact ? "text-sm" : "text-4xl";
+  const shapes = compact
+    ? ""
+    : `<span class="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/15 transition duration-500 ease-out group-hover:scale-125"></span>
+       <span class="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-black/10 transition duration-500 ease-out group-hover:scale-110"></span>`;
+  return `<div class="relative flex h-full w-full items-center justify-center overflow-hidden ${style.bg}">
+    ${shapes}
+    <span class="relative ${textSize} font-extrabold tracking-tight ${style.text}">${esc(initials(product.name))}</span>
   </div>`;
 }
 
+// The wrapper carries data-reveal so the card's own hover transition is not overridden.
 export function productCard(p) {
   const url = `/product/${encodeURIComponent(p.slug)}`;
   const hasDiscount = p.compare_price && p.compare_price > p.price;
-  const percent = hasDiscount
-    ? Math.round((1 - p.price / p.compare_price) * 100)
-    : 0;
+  const percent = hasDiscount ? Math.round((1 - p.price / p.compare_price) * 100) : 0;
 
-  return `<article class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-    <a href="${url}" class="relative block aspect-4/3 overflow-hidden bg-slate-100">
+  return `<div class="h-full" data-reveal>
+  <article class="card card-hover group flex h-full flex-col overflow-hidden">
+    <a href="${url}" class="relative block aspect-4/3 overflow-hidden bg-surface-2" tabindex="-1" aria-hidden="true">
       ${coverHtml(p)}
-      ${hasDiscount ? `<span class="absolute left-3 top-3 rounded-full bg-emerald-500 px-2 py-0.5 text-xs font-semibold text-white">-${percent}%</span>` : ""}
+      ${hasDiscount ? `<span class="absolute left-3 top-3 rounded-full bg-accent-500 px-2.5 py-1 text-xs font-bold text-white shadow-sm">-${percent}%</span>` : ""}
     </a>
     <div class="flex flex-1 flex-col p-4">
-      ${p.category_name ? `<span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">${esc(p.category_name)}</span>` : ""}
-      <h3 class="mt-1 font-semibold text-slate-900"><a href="${url}" class="hover:text-indigo-600">${esc(p.name)}</a></h3>
-      <p class="mt-1 line-clamp-2 text-sm text-slate-600">${esc(p.short_description)}</p>
-      <div class="mt-auto flex items-center justify-between pt-4">
-        <div class="flex items-baseline gap-2">
-          <span class="text-lg font-bold text-slate-900">${formatPrice(p.price)}</span>
-          ${hasDiscount ? `<span class="text-sm text-slate-400 line-through">${formatPrice(p.compare_price)}</span>` : ""}
+      ${p.category_name ? `<span class="badge badge-primary self-start">${esc(p.category_name)}</span>` : ""}
+      <h3 class="t-h4 mt-2 text-ink">
+        <a href="${url}" class="transition hover:text-primary-600">${esc(p.name)}</a>
+      </h3>
+      <p class="mt-1 line-clamp-2 text-sm text-ink-2">${esc(p.short_description)}</p>
+      <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+        <div class="flex flex-col leading-tight">
+          ${hasDiscount ? `<span class="text-xs text-muted line-through">${formatPrice(p.compare_price)}</span>` : ""}
+          <span class="text-xl font-extrabold tracking-tight text-ink">${formatPrice(p.price)}</span>
         </div>
-        <a href="${url}" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700">View Product</a>
+        <a href="${url}" class="btn btn-primary btn-small">View ${ICONS.arrowRight("h-4 w-4")}</a>
       </div>
     </div>
-  </article>`;
+  </article>
+  </div>`;
 }
 
-// Loading state
+// Scroll-reveal for dynamically rendered content (IntersectionObserver, staggered)
+let revealObserver = null;
+export function revealAll(root = document) {
+  document.documentElement.classList.add("js-reveal");
+  const items = [...root.querySelectorAll("[data-reveal]:not(.is-in)")];
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-in"));
+    return;
+  }
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          revealObserver.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+  }
+  items.forEach((el, i) => {
+    el.style.transitionDelay = `${Math.min(i, 8) * 60}ms`;
+    revealObserver.observe(el);
+  });
+}
+
+// Loading state: same shape as the card
 export function productSkeletons(count = 4) {
   return Array.from({ length: count })
     .map(
-      () => `<div class="animate-pulse overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <div class="aspect-4/3 bg-slate-200"></div>
+      () => `<div class="card overflow-hidden">
+        <div class="skeleton aspect-4/3 rounded-none"></div>
         <div class="space-y-3 p-4">
-          <div class="h-3 w-1/3 rounded bg-slate-200"></div>
-          <div class="h-4 w-3/4 rounded bg-slate-200"></div>
-          <div class="h-3 w-full rounded bg-slate-200"></div>
+          <div class="skeleton h-5 w-1/3 rounded-full"></div>
+          <div class="skeleton h-4 w-3/4"></div>
+          <div class="skeleton h-3 w-full"></div>
+          <div class="flex items-center justify-between pt-3">
+            <div class="skeleton h-6 w-16"></div>
+            <div class="skeleton h-8 w-20"></div>
+          </div>
         </div>
-      </div>`,
+      </div>`
     )
     .join("");
 }
 
-// Error state
 export function errorHtml(message = "Something went wrong. Please try again.") {
-  return `<div class="col-span-full rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">${esc(message)}</div>`;
+  return `<div class="col-span-full flex items-start gap-3 rounded-control border border-error/20 bg-error/5 p-4 text-sm font-medium text-error" role="alert">
+    ${ICONS.x("mt-0.5 h-4 w-4 shrink-0")}
+    <span>${esc(message)}</span>
+  </div>`;
 }
 
-export function toast(message, duration = 3500) {
-  const el = document.createElement('div');
-  el.className =
-    'fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg';
-  el.textContent = message;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), duration);
+// ---------- Toast ----------
+
+const TOAST_ICON = {
+  success: svg(`<path d="M20 6 9 17l-5-5"/>`, "h-5 w-5 shrink-0"),
+  error: svg(`<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>`, "h-5 w-5 shrink-0"),
+  warning: svg(
+    `<path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a1 1 0 0 0 .86 1.5h18.64a1 1 0 0 0 .86-1.5L13.71 3.86a1 1 0 0 0-1.72 0Z"/>`,
+    "h-5 w-5 shrink-0"
+  ),
+};
+
+const TOAST_STYLE = {
+  success: { box: "border-success/30", icon: "bg-success/10 text-success", bar: "bg-success" },
+  error: { box: "border-error/30", icon: "bg-error/10 text-error", bar: "bg-error" },
+  warning: { box: "border-warning/30", icon: "bg-warning/10 text-warning", bar: "bg-warning" },
+};
+
+let toastHost = null;
+function getToastHost() {
+  if (toastHost && document.body.contains(toastHost)) return toastHost;
+  toastHost = document.createElement("div");
+  toastHost.id = "toast-host";
+  toastHost.setAttribute("aria-live", "polite");
+  toastHost.className =
+    "pointer-events-none fixed inset-x-4 top-4 z-[100] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end";
+  document.body.appendChild(toastHost);
+  return toastHost;
 }
 
-// Back button: goes to the previous page of this site, or to a fallback page.
-// Use it anywhere with: <button type="button" data-back data-fallback="/shop">
-export function backButtonHtml(fallback = '/') {
-  return `<button type="button" data-back data-fallback="${esc(fallback)}"
-    class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">&larr; Back</button>`;
+// toast(message) still works as before; 3rd arg is the type: 'success' | 'error' | 'warning'
+export function toast(message, duration = 3500, type = "success") {
+  const host = getToastHost();
+  const style = TOAST_STYLE[type] || TOAST_STYLE.success;
+  const el = document.createElement("div");
+  el.className = `toast pointer-events-auto relative flex w-full max-w-sm items-center gap-3 overflow-hidden rounded-control border bg-surface py-3 pl-3 pr-2 text-sm font-semibold text-ink shadow-lift ${style.box}`;
+  el.setAttribute("role", type === "error" ? "alert" : "status");
+  el.innerHTML = `<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${style.icon}">${TOAST_ICON[type] || TOAST_ICON.success}</span>
+    <span class="flex-1">${esc(message)}</span>
+    <button type="button" class="flex h-7 w-7 items-center justify-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink" aria-label="Dismiss">${ICONS.x("h-4 w-4")}</button>
+    <span class="toast-bar absolute inset-x-0 bottom-0 h-0.5 origin-left ${style.bar}"></span>`;
+  host.appendChild(el);
+
+  const bar = el.querySelector(".toast-bar");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (bar && !reduce && bar.animate) {
+    bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], {
+      duration,
+      easing: "linear",
+      fill: "forwards",
+    });
+  }
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    el.style.transition = "opacity 200ms, transform 200ms";
+    el.style.opacity = "0";
+    el.style.transform = "translateY(-6px)";
+    setTimeout(() => el.remove(), 200);
+  };
+  el.querySelector("button").addEventListener("click", close);
+  setTimeout(close, duration);
 }
 
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-back]');
+// ---------- Back button ----------
+
+// Goes to the previous page of this site, or to a fallback page.
+export function backButtonHtml(fallback = "/") {
+  return `<button type="button" data-back data-fallback="${esc(fallback)}" class="btn btn-secondary btn-small">
+    ${ICONS.arrowLeft("h-4 w-4")}
+    Back
+  </button>`;
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-back]");
   if (!button) return;
 
   let cameFromThisSite = false;
@@ -140,26 +259,28 @@ document.addEventListener('click', (event) => {
   if (cameFromThisSite && window.history.length > 1) {
     window.history.back();
   } else {
-    window.location.href = button.dataset.fallback || '/';
+    window.location.href = button.dataset.fallback || "/";
   }
 });
 
+// ---------- Dates ----------
+
 export function formatDate(value) {
-  if (!value) return '';
+  if (!value) return "";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
 export function formatDateOnly(value) {
-  if (!value) return '';
+  if (!value) return "";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }

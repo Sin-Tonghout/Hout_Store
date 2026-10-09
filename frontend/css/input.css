@@ -5,99 +5,93 @@
 
 @layer components {
   .form-label {
-    @apply block text-sm font-medium text-slate-700;
+    @apply block text-sm font-bold text-ink;
   }
   .form-input {
-    @apply mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200;
+    @apply mt-1.5 w-full rounded-control border-2 border-border bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted focus:border-primary-500 focus:ring-4 focus:ring-primary-100;
   }
+
   .btn-primary {
-    @apply rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-control bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-primary-600 hover:shadow-lg active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60;
   }
   .btn-secondary {
-    @apply inline-block rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-control border-2 border-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 transition duration-150 hover:-translate-y-0.5 hover:border-primary-500 hover:text-primary-600 active:scale-[0.97];
   }
 
   /* Small buttons for the Actions column of tables */
   .btn-sm {
-    @apply inline-flex items-center justify-center whitespace-nowrap rounded-md border px-3 py-1.5 text-xs font-semibold disabled:opacity-60;
+    @apply inline-flex items-center justify-center whitespace-nowrap rounded-md border px-3 py-1.5 text-xs font-semibold transition duration-150 active:scale-95 disabled:opacity-60;
   }
   .btn-sm-indigo {
-    @apply border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100;
+    @apply border-primary-100 bg-primary-50 text-primary-700 hover:bg-primary-100;
   }
   .btn-sm-green {
-    @apply border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100;
+    @apply border-secondary-500/30 bg-secondary-50 text-secondary-600 hover:bg-secondary-500/20;
   }
   .btn-sm-gray {
-    @apply border-slate-300 bg-white text-slate-700 hover:bg-slate-100;
+    @apply border-border bg-surface text-ink-2 hover:bg-surface-2;
   }
   .btn-sm-red {
-    @apply border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
-  }
-    .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-10px bg-primary-500 px-5 py-2.5 text-sm font-semibold text-white transition duration-150 hover:-translate-y-0.5 hover:bg-primary-600 hover:shadow-lg active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60;
-  }
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-10px border-2 border-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink-2 transition duration-150 hover:-translate-y-0.5 hover:border-primary-500 hover:text-primary-600 active:scale-[0.97];
+    @apply border-error/20 bg-error/5 text-error hover:bg-error/10;
   }
 
   /* ---------- Receipt printing (Phase 12) ---------- */
 
-@media print {
-  @page {
-    margin: 10mm;
+  @media print {
+    @page {
+      margin: 10mm;
+    }
+
+    /* Hide everything except the receipt paper itself */
+    body * {
+      visibility: hidden;
+    }
+    #receipt-paper,
+    #receipt-paper * {
+      visibility: visible;
+    }
+    #receipt-paper {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
+    /* Belt-and-braces: these never print even if visibility above is somehow skipped */
+    #admin-sidebar,
+    #admin-topbar,
+    #site-header,
+    #site-footer,
+    .no-print {
+      display: none !important;
+    }
   }
 
-  /* Hide everything except the receipt paper itself */
-  body * {
-    visibility: hidden;
-  }
-  #receipt-paper,
-  #receipt-paper * {
-    visibility: visible;
-  }
-  #receipt-paper {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    box-shadow: none !important;
-    border: none !important;
-  }
-
-  /* Belt-and-braces: these never print even if visibility above is somehow skipped */
-  #admin-sidebar,
-  #admin-topbar,
-  #site-header,
-  #site-footer,
-  .no-print {
-    display: none !important;
-  }
-}
-
-/* 80mm thermal layout: narrow width, tighter spacing, monospace look */
-#receipt-paper[data-size="thermal"] {
-  max-width: 80mm;
-  font-size: 11px;
-  padding: 4mm;
-}
-#receipt-paper[data-size="thermal"] .receipt-store-name {
-  font-size: 14px;
-}
-
-/* A4 layout: a wider, more spaced-out business receipt */
-#receipt-paper[data-size="a4"] {
-  max-width: 480px;
-  font-size: 13px;
-}
-
-
-@media print {
+  /* 80mm thermal layout: narrow width, tighter spacing, monospace look */
   #receipt-paper[data-size="thermal"] {
-    width: 80mm;
     max-width: 80mm;
+    font-size: 11px;
+    padding: 4mm;
   }
-  @page {
-    size: auto;
+  #receipt-paper[data-size="thermal"] .receipt-store-name {
+    font-size: 14px;
   }
-}
+
+  /* A4 layout: a wider, more spaced-out business receipt */
+  #receipt-paper[data-size="a4"] {
+    max-width: 480px;
+    font-size: 13px;
+  }
+
+  @media print {
+    #receipt-paper[data-size="thermal"] {
+      width: 80mm;
+      max-width: 80mm;
+    }
+    @page {
+      size: auto;
+    }
+  }
 }

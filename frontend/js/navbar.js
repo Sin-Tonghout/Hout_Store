@@ -167,7 +167,7 @@ function accountHtml(user, mobile = false) {
       </button>
 
       <div id="account-panel" data-open="false"
-        class="pop-panel absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-border bg-surface p-2 shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
+  class="pop-panel hidden absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-border bg-surface p-2 shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
         <div class="px-3 py-3">
           <p class="text-xs font-semibold uppercase tracking-wider text-muted">
             Signed in as
@@ -221,7 +221,7 @@ function headerHtml(user, categories) {
             </button>
 
             <div id="cat-panel" data-open="false"
-              class="pop-panel absolute left-0 top-full z-50 mt-2 w-[min(650px,90vw)] rounded-2xl border border-border bg-surface p-3 shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
+  class="pop-panel hidden absolute left-0 top-full z-50 mt-2 w-[min(650px,90vw)] rounded-2xl border border-border bg-surface p-3 shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
               <div class="mb-2 flex items-center justify-between border-b border-border px-2 pb-2">
                 <div>
                   <p class="text-sm font-bold text-ink">Browse categories</p>
@@ -540,26 +540,21 @@ function bindHeader() {
   const catChevron = $("cat-chevron");
   const accChevron = $("account-chevron");
 
-  const setPanel = (
-    panel,
-    toggle,
-    open
-  ) => {
-    if (!panel) return;
-
-    panel.dataset.open =
-      String(open);
-
-    panel.classList.toggle(
-      "is-open",
-      open
-    );
-
-    toggle?.setAttribute(
-      "aria-expanded",
-      String(open)
-    );
-  };
+  const setPanel = (panel, toggle, open) => {
+  if (!panel) return;
+  if (open) {
+    panel.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      panel.dataset.open = "true";
+    });
+  } else {
+    panel.dataset.open = "false";
+    window.setTimeout(() => {
+      if (panel.dataset.open !== "true") panel.classList.add("hidden");
+    }, 280); // matches --dur-normal in design-system.css
+  }
+  toggle?.setAttribute("aria-expanded", String(open));
+};
 
   const closeCategories = () => {
     setPanel(
@@ -835,31 +830,31 @@ function bindHeader() {
     });
 }
 
-function ensureLayoutStyles() {
-  if (
-    document.getElementById(
-      "store-layout-css"
-    )
-  ) {
-    return;
-  }
+// function ensureLayoutStyles() {
+//   if (
+//     document.getElementById(
+//       "store-layout-css"
+//     )
+//   ) {
+//     return;
+//   }
 
-  const link =
-    document.createElement("link");
+//   const link =
+//     document.createElement("link");
 
-  link.id =
-    "store-layout-css";
+//   link.id =
+//     "store-layout-css";
 
-  link.rel = "stylesheet";
+//   link.rel = "stylesheet";
 
-  link.href =
-    "/css/store-layout.css";
+//   link.href =
+//     "/css/store-layout.css";
 
-  document.head.appendChild(link);
-}
+//   document.head.appendChild(link);
+// }
 
 async function initLayout() {
-  ensureLayoutStyles();
+  // ensureLayoutStyles();
   ensureBackground();
 
   const headerEl =

@@ -6,17 +6,23 @@
   <title>Page not found | Hout Store</title>
   <link rel="stylesheet" href="/css/output.css" />
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 antialiased">
+<body class="flex min-h-screen flex-col text-ink antialiased">
   <div id="site-header" class="sticky top-0 z-40 min-h-16"></div>
 
-  <main class="flex flex-1 items-center justify-center px-4 py-16 text-center">
-    <div>
-      <p class="text-6xl font-bold text-indigo-600">404</p>
-      <h1 class="mt-4 text-2xl font-bold text-slate-900">Page not found</h1>
-      <p class="mt-2 text-slate-600">The page you are looking for does not exist.</p>
-      <div class="mt-6 flex justify-center gap-3">
-        <a href="/" class="rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700">Go home</a>
-        <a href="/shop" class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-800 hover:bg-slate-100">Browse shop</a>
+  <main class="flex flex-1 items-center justify-center px-5 py-16 text-center">
+    <div class="relative w-full max-w-lg">
+      <span class="absolute -left-6 top-4 h-16 w-16 rounded-full bg-accent-500 hero-float" aria-hidden="true"></span>
+      <span class="absolute -right-4 top-24 h-10 w-10 rounded-full bg-highlight-500 hero-float hero-float-b" aria-hidden="true"></span>
+      <span class="absolute bottom-6 left-10 h-8 w-8 rounded-full bg-secondary-500 hero-float hero-float-c" aria-hidden="true"></span>
+
+      <div class="relative rounded-3xl border border-border bg-surface px-6 py-14 shadow-[0_12px_28px_rgb(20_18_43/0.12)] sm:px-12">
+        <p class="text-8xl font-extrabold leading-none tracking-tight text-primary-500 sm:text-9xl">404</p>
+        <h1 class="mt-5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Page not found</h1>
+        <p class="mt-2 text-ink-2">The page you are looking for does not exist or may have moved.</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <a href="/" class="btn-primary h-12 px-6 text-base">Go home</a>
+          <a href="/shop" class="btn-secondary h-12 px-6 text-base">Browse shop</a>
+        </div>
       </div>
     </div>
   </main>

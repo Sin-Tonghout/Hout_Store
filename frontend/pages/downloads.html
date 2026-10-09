@@ -6,17 +6,20 @@
   <title>My Downloads | Hout Store</title>
   <link rel="stylesheet" href="/css/output.css" />
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 antialiased">
+<body class="flex min-h-screen flex-col text-ink antialiased">
   <div id="site-header" class="sticky top-0 z-40 min-h-16"></div>
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-    <div class="flex items-center gap-3">
-      <button type="button" data-back data-fallback="/orders"
-        class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">&larr; Back</button>
-      <h1 class="text-3xl font-bold text-slate-900">My Downloads</h1>
-    </div>
+  <main class="mx-auto w-full max-w-[1400px] flex-1 px-5 py-8 lg:px-8 lg:py-10">
+    <button type="button" data-back data-fallback="/orders"
+      class="group mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 transition hover:text-primary-600">
+      <svg class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6"/><path d="m11 6-6 6 6 6"/></svg>
+      Back
+    </button>
 
-    <div id="downloads-root" class="mt-6"></div>
+    <p class="text-sm font-bold uppercase tracking-wider text-secondary-600">Library</p>
+    <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">My Downloads</h1>
+
+    <div id="downloads-root" class="mt-8"></div>
   </main>
 
   <div id="site-footer"></div>

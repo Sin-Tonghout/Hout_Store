@@ -10,97 +10,188 @@
     />
     <link rel="stylesheet" href="/css/output.css" />
   </head>
-  <body
-    class="flex min-h-screen flex-col bg-slate-50 text-slate-800 antialiased"
-  >
+  <body class="flex min-h-screen flex-col text-ink antialiased">
     <div id="site-header" class="sticky top-0 z-40 min-h-16"></div>
 
     <main class="flex-1">
       <!-- Hero -->
-      <section class="bg-indigo-600 text-white">
-        <div class="mx-auto max-w-6xl px-4 py-16 text-center sm:py-24">
-          <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
-            Digital Products
-          </h1>
-          <p class="mt-4 text-lg text-indigo-100 sm:text-xl">
-            Simple. Useful. Instant.
-          </p>
-          <a
-            href="/shop"
-            class="mt-8 inline-block rounded-lg bg-white px-6 py-3 font-semibold text-indigo-700 shadow hover:bg-indigo-50"
-            >Explore Products</a
-          >
+      <section class="relative overflow-hidden">
+        <div
+          class="mx-auto grid max-w-[1400px] items-center gap-10 px-5 pb-20 pt-12 sm:pt-16 lg:grid-cols-2 lg:gap-6 lg:px-8 lg:pb-28 lg:pt-20"
+        >
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full bg-primary-100 px-3.5 py-1.5 text-sm font-bold text-primary-700"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg>
+              Instant digital delivery
+            </span>
+
+            <h1
+              class="mt-6 text-5xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-6xl"
+            >
+              Digital Products
+              <span class="mt-2 block text-3xl sm:text-4xl">
+                <span class="text-primary-600">Simple.</span>
+                <span class="text-accent-600">Useful.</span>
+                <span class="relative inline-block">
+                  <span class="relative z-10">Instant.</span>
+                  <span class="absolute inset-x-0 bottom-0.5 z-0 h-3 bg-highlight-500"></span>
+                </span>
+              </span>
+            </h1>
+
+            <p class="mt-6 max-w-lg text-lg leading-8 text-ink-2">
+              Templates, e-books, design assets and source code. Pay once and download right away.
+            </p>
+
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a href="/shop" class="btn-primary">
+                Explore Products
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>
+              </a>
+              <a href="#categories" class="btn-secondary">Browse categories</a>
+            </div>
+
+            <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-ink-2">
+              <li class="flex items-center gap-2">
+                <svg class="h-4 w-4 text-secondary-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                Instant download
+              </li>
+              <li class="flex items-center gap-2">
+                <svg class="h-4 w-4 text-secondary-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                Secure checkout
+              </li>
+              <li class="flex items-center gap-2">
+                <svg class="h-4 w-4 text-secondary-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                ABA PayWay &amp; KHQR
+              </li>
+            </ul>
+          </div>
+
+          <!-- Floating product cards -->
+          <div class="relative mx-auto hidden h-[440px] w-full max-w-md lg:block" aria-hidden="true">
+            <div class="absolute left-0 top-8 w-60 -rotate-6 hero-float rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_28px_rgb(20_18_43/0.12)] motion-reduce:animate-none">
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-500 text-white">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M9 9v11"/></svg>
+              </span>
+              <p class="mt-3 font-bold text-ink">UI Templates</p>
+              <div class="mt-3 h-2 w-full rounded-full bg-surface-2"></div>
+              <div class="mt-2 h-2 w-2/3 rounded-full bg-surface-2"></div>
+            </div>
+
+            <div class="absolute right-0 top-32 w-60 rotate-3 hero-float hero-float-b rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_28px_rgb(20_18_43/0.12)] motion-reduce:animate-none">
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-500 text-white">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></svg>
+              </span>
+              <p class="mt-3 font-bold text-ink">E-books</p>
+              <div class="mt-3 h-2 w-full rounded-full bg-surface-2"></div>
+              <div class="mt-2 h-2 w-1/2 rounded-full bg-surface-2"></div>
+            </div>
+
+            <div class="absolute bottom-2 left-10 w-60 -rotate-2 hero-float hero-float-c rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_28px_rgb(20_18_43/0.12)] motion-reduce:animate-none">
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary-500 text-white">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
+              </span>
+              <p class="mt-3 font-bold text-ink">Source code</p>
+              <div class="mt-3 h-2 w-full rounded-full bg-surface-2"></div>
+              <div class="mt-2 h-2 w-3/4 rounded-full bg-surface-2"></div>
+            </div>
+
+            <span class="absolute right-6 top-2 inline-flex items-center gap-1.5 rounded-full bg-highlight-500 px-3 py-1.5 text-xs font-extrabold text-ink">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg>
+              Instant access
+            </span>
+          </div>
         </div>
+
+        <a
+          href="#featured"
+          class="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-semibold text-muted transition hover:text-primary-600 lg:flex"
+          aria-label="Scroll to featured products"
+        >
+          Scroll
+          <svg class="h-4 w-4 animate-bounce motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6.5 9 5.5 5.5L17.5 9"/></svg>
+        </a>
       </section>
 
       <!-- Featured -->
-      <section class="mx-auto max-w-6xl px-4 py-12">
-        <div class="mb-6 flex items-end justify-between">
-          <h2 class="text-2xl font-bold text-slate-900">Featured Products</h2>
-          <a
-            href="/shop"
-            class="text-sm font-medium text-indigo-600 hover:underline"
-            >View all</a
-          >
+      <section id="featured" class="mx-auto max-w-[1400px] px-5 py-14 lg:px-8" data-reveal>
+        <div class="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold uppercase tracking-wider text-primary-600">Hand picked</p>
+            <h2 class="mt-1 text-3xl font-extrabold tracking-tight text-ink">Featured Products</h2>
+          </div>
+          <a href="/shop" class="group inline-flex items-center gap-1.5 text-sm font-bold text-primary-600 hover:text-primary-700">
+            View all
+            <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
         </div>
-        <div
-          id="featured-grid"
-          class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
-        ></div>
+        <div id="featured-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
       </section>
 
       <!-- Categories -->
-      <section class="border-y border-slate-200 bg-white">
-        <div class="mx-auto max-w-6xl px-4 py-12">
-          <h2 class="mb-6 text-2xl font-bold text-slate-900">Categories</h2>
-          <div
-            id="categories-grid"
-            class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-          ></div>
+      <section id="categories" class="border-y border-border bg-surface" data-reveal>
+        <div class="mx-auto max-w-[1400px] px-5 py-14 lg:px-8">
+          <p class="text-sm font-bold uppercase tracking-wider text-accent-600">Explore</p>
+          <h2 class="mb-8 mt-1 text-3xl font-extrabold tracking-tight text-ink">Categories</h2>
+          <div id="categories-grid" class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"></div>
         </div>
       </section>
 
       <!-- Why buy from us -->
-      <section class="mx-auto max-w-6xl px-4 py-12">
-        <h2 class="mb-6 text-center text-2xl font-bold text-slate-900">
+      <section class="mx-auto max-w-[1400px] px-5 py-14 lg:px-8" data-reveal>
+        <h2 class="mb-10 text-center text-3xl font-extrabold tracking-tight text-ink">
           Why Buy From Us?
         </h2>
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div
-            class="rounded-xl border border-slate-200 bg-white p-6 text-center"
-          >
-            <div class="text-3xl">&#9889;</div>
-            <h3 class="mt-3 font-semibold text-slate-900">Instant Download</h3>
-            <p class="mt-1 text-sm text-slate-600">
-              Get your files right after payment.
-            </p>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="group rounded-2xl border border-border bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-100 text-primary-600 transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></svg>
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-ink">Instant Download</h3>
+            <p class="mt-1 text-sm leading-6 text-ink-2">Get your files right after payment.</p>
           </div>
-          <div
-            class="rounded-xl border border-slate-200 bg-white p-6 text-center"
-          >
-            <div class="text-3xl">&#128274;</div>
-            <h3 class="mt-3 font-semibold text-slate-900">Secure Payment</h3>
-            <p class="mt-1 text-sm text-slate-600">
-              Your payment is verified by our server.
-            </p>
+
+          <div class="group rounded-2xl border border-border bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary-500/15 text-secondary-500 transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-ink">Secure Payment</h3>
+            <p class="mt-1 text-sm leading-6 text-ink-2">Your payment is verified by our server.</p>
           </div>
-          <div
-            class="rounded-xl border border-slate-200 bg-white p-6 text-center"
-          >
-            <div class="text-3xl">&#10004;</div>
-            <h3 class="mt-3 font-semibold text-slate-900">Useful Products</h3>
-            <p class="mt-1 text-sm text-slate-600">
-              Practical files you can use right away.
-            </p>
+
+          <div class="group rounded-2xl border border-border bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-500/15 text-accent-600 transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.1c0 4.1-2.45 7.45-7 9.4-4.55-1.95-7-5.3-7-9.4V6l7-2.5Z"/><path d="m9.25 12 1.8 1.8 3.75-3.75"/></svg>
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-ink">Useful Products</h3>
+            <p class="mt-1 text-sm leading-6 text-ink-2">Practical files you can use right away.</p>
           </div>
-          <div
-            class="rounded-xl border border-slate-200 bg-white p-6 text-center"
-          >
-            <div class="text-3xl">&#128172;</div>
-            <h3 class="mt-3 font-semibold text-slate-900">Support</h3>
-            <p class="mt-1 text-sm text-slate-600">
-              Questions about an order? We are here to help.
-            </p>
+
+          <div class="group rounded-2xl border border-border bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgb(20_18_43/0.12)]">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-highlight-500/30 text-ink transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 4v-4h-.5A1.5 1.5 0 0 1 4 14.5v-9Z"/></svg>
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-ink">Support</h3>
+            <p class="mt-1 text-sm leading-6 text-ink-2">Questions about an order? We are here to help.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing call to action -->
+      <section class="mx-auto max-w-[1400px] px-5 lg:px-8" data-reveal>
+        <div class="relative overflow-hidden rounded-3xl bg-primary-600 px-6 py-14 text-center text-white sm:px-12">
+          <span class="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-primary-500" aria-hidden="true"></span>
+          <span class="absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-accent-500" aria-hidden="true"></span>
+          <span class="absolute bottom-8 left-1/4 h-6 w-6 rounded-full bg-highlight-500" aria-hidden="true"></span>
+          <div class="relative">
+            <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to find your next download?</h2>
+            <p class="mx-auto mt-3 max-w-md text-primary-100">Browse the full catalog and get your files in seconds.</p>
+            <a href="/shop" class="mt-7 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 font-bold text-primary-700 transition duration-200 hover:-translate-y-0.5 hover:bg-primary-50 active:scale-95">
+              Go to the shop
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>
+            </a>
           </div>
         </div>
       </section>
@@ -110,5 +201,6 @@
 
     <script type="module" src="/js/navbar.js"></script>
     <script type="module" src="/js/home.js"></script>
+    <script type="module" src="/js/reveal.js"></script>
   </body>
 </html>

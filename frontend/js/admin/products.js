@@ -12,40 +12,58 @@ const statusSelect = document.getElementById("filter-status");
 const categorySelect = document.getElementById("filter-category");
 
 const BADGES = {
-  published: "bg-emerald-100 text-emerald-700",
-  draft: "bg-amber-100 text-amber-700",
-  archived: "bg-slate-200 text-slate-600",
+  published: "badge-success",
+  draft: "badge-warning",
+  archived: "badge-neutral",
 };
 
 function messageRow(text) {
-  return `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">${esc(text)}</td></tr>`;
+  return `<tr><td colspan="6" class="px-4 py-12 text-center text-sm font-semibold text-muted">${esc(text)}</td></tr>`;
+}
+
+function skeletonRows(count = 5) {
+  return Array.from({ length: count })
+    .map(
+      () => `<tr aria-hidden="true">
+        <td class="px-4 py-3.5"><div class="flex items-center gap-3">
+          <div class="skeleton h-10 w-10 shrink-0"></div>
+          <div class="space-y-2"><div class="skeleton h-3.5 w-32"></div><div class="skeleton h-3 w-20"></div></div>
+        </div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-3.5 w-24"></div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-3.5 w-12"></div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-5 w-16 rounded-full"></div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-3.5 w-20"></div></td>
+        <td class="px-4 py-3.5"><div class="ml-auto skeleton h-7 w-40"></div></td>
+      </tr>`,
+    )
+    .join("");
 }
 
 function rowHtml(p) {
   const toggleLabel = p.status === "published" ? "Unpublish" : "Publish";
 
-  return `<tr>
-    <td class="px-4 py-3">
+  return `<tr class="transition hover:bg-surface-2/60">
+    <td class="px-4 py-3.5">
       <div class="flex items-center gap-3">
-        <div class="h-10 w-10 shrink-0 overflow-hidden rounded bg-slate-100">${coverHtml(p, true)}</div>
+        <div class="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-2">${coverHtml(p, true)}</div>
         <div class="min-w-0">
-          <p class="font-medium text-slate-900">${esc(p.name)}${p.featured ? ' <span class="text-xs font-semibold text-indigo-600">Featured</span>' : ""}</p>
-          <p class="text-xs text-slate-500">${esc(p.slug)}</p>
+          <p class="font-bold text-ink">${esc(p.name)}${p.featured ? ' <span class="badge badge-accent ml-1">Featured</span>' : ""}</p>
+          <p class="text-xs text-muted">${esc(p.slug)}</p>
         </div>
       </div>
     </td>
-        <td class="px-4 py-3 text-slate-600">${esc(productCategoryPath(p))}</td>
-    <td class="px-4 py-3 text-slate-900">${formatPrice(p.price)}</td>
-    <td class="px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold ${BADGES[p.status] || ""}">${esc(p.status)}</span></td>
-    <td class="px-4 py-3 text-slate-600">${
+    <td class="px-4 py-3.5 text-ink-2">${esc(productCategoryPath(p))}</td>
+    <td class="px-4 py-3.5 font-bold text-ink">${formatPrice(p.price)}</td>
+    <td class="px-4 py-3.5"><span class="badge ${BADGES[p.status] || "badge-neutral"} capitalize">${esc(p.status)}</span></td>
+    <td class="px-4 py-3.5 text-ink-2">${
       p.has_file
         ? `${esc(p.file_type || "FILE")} ${esc(formatFileSize(p.file_size))}`
-        : '<span class="text-red-600">No file</span>'
+        : '<span class="badge badge-error">No file</span>'
     }</td>
-    <td class="px-4 py-3">
-            <div class="flex justify-end gap-2 whitespace-nowrap">
+    <td class="px-4 py-3.5">
+      <div class="flex justify-end gap-2 whitespace-nowrap">
         <a href="/admin/products/${p.id}/edit" class="btn-sm btn-sm-indigo">Edit</a>
-        <button type="button" data-action="toggle" data-id="${p.id}" data-status="${esc(p.status)}" class="btn-sm ${p.status === 'published' ? 'btn-sm-gray' : 'btn-sm-green'}">${toggleLabel}</button>
+        <button type="button" data-action="toggle" data-id="${p.id}" data-status="${esc(p.status)}" class="btn-sm ${p.status === "published" ? "btn-sm-gray" : "btn-sm-green"}">${toggleLabel}</button>
         <button type="button" data-action="delete" data-id="${p.id}" data-name="${esc(p.name)}" class="btn-sm btn-sm-red">Delete</button>
       </div>
     </td>
@@ -54,20 +72,20 @@ function rowHtml(p) {
 
 function renderPagination({ page, totalPages, total }) {
   if (totalPages <= 1) {
-    pagination.innerHTML = `<span class="text-sm text-slate-500">${total} product${total === 1 ? "" : "s"}</span>`;
+    pagination.innerHTML = `<span class="text-sm font-semibold text-muted">${total} product${total === 1 ? "" : "s"}</span>`;
     return;
   }
   const button = (label, target, disabled) =>
     `<button type="button" data-page="${target}" ${disabled ? "disabled" : ""}
-      class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40">${label}</button>`;
+      class="btn btn-small btn-secondary">${label}</button>`;
 
   pagination.innerHTML = `${button("Previous", page - 1, page <= 1)}
-    <span class="text-sm text-slate-600">Page ${page} of ${totalPages}</span>
+    <span class="text-sm font-semibold text-ink-2">Page ${page} of ${totalPages}</span>
     ${button("Next", page + 1, page >= totalPages)}`;
 }
 
 async function load() {
-  rows.innerHTML = messageRow("Loading...");
+  rows.innerHTML = skeletonRows();
 
   const query = new URLSearchParams({ page: state.page, limit: PER_PAGE });
   if (state.search) query.set("search", state.search);
@@ -119,6 +137,7 @@ rows.addEventListener("click", async (event) => {
   if (!button) return;
 
   const id = button.dataset.id;
+  button.disabled = true;
 
   try {
     if (button.dataset.action === "toggle") {
@@ -134,14 +153,17 @@ rows.addEventListener("click", async (event) => {
         !window.confirm(
           `Delete "${button.dataset.name}"? This cannot be undone.`,
         )
-      )
+      ) {
+        button.disabled = false;
         return;
+      }
       await api(`/api/products/${id}`, { method: "DELETE" });
       toast("Product deleted");
     }
     await load();
   } catch (err) {
-    toast(err.message);
+    button.disabled = false;
+    toast(err.message, 3500, "error");
   }
 });
 

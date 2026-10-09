@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { esc, formatPrice, coverHtml, toast } from './ui.js';
+import { icon } from './icons.js';
 
 const MAX_QUANTITY = 10;
 
@@ -37,28 +38,61 @@ export async function removeFromCart(productId) {
 
 // ---------- Cart page ----------
 
+const CARD = 'rounded-2xl border border-border bg-surface';
+const STEP_BTN =
+  'flex h-9 w-9 items-center justify-center text-ink-2 transition hover:bg-primary-50 hover:text-primary-600 active:scale-90 disabled:pointer-events-none disabled:opacity-40';
+
+function skeletonHtml() {
+  return `<div class="grid gap-6 lg:grid-cols-3" aria-busy="true">
+    <div class="${CARD} min-w-0 divide-y divide-border lg:col-span-2">
+      ${[1, 2, 3]
+        .map(
+          () => `<div class="flex animate-pulse gap-4 p-5">
+            <div class="h-24 w-28 shrink-0 rounded-xl bg-surface-2"></div>
+            <div class="flex-1 space-y-3 py-1">
+              <div class="h-4 w-2/3 rounded bg-surface-2"></div>
+              <div class="h-3 w-1/4 rounded bg-surface-2"></div>
+              <div class="h-3 w-1/3 rounded bg-surface-2"></div>
+            </div>
+          </div>`,
+        )
+        .join('')}
+    </div>
+    <div class="${CARD} h-56 animate-pulse bg-surface-2"></div>
+  </div>`;
+}
+
 function itemHtml(item) {
   const url = `/product/${encodeURIComponent(item.slug)}`;
   const cover = coverHtml({ id: item.product_id, name: item.name, cover_image: item.cover_image });
 
-  return `<li class="flex gap-4 py-4">
-    <a href="${url}" class="block h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-100">${cover}</a>
-    <div class="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  return `<li class="flex gap-4 p-4 sm:p-5">
+    <a href="${url}" class="block h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-surface-2">${cover}</a>
+    <div class="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-center">
       <div class="min-w-0">
-        <a href="${url}" class="font-medium text-slate-900 hover:text-indigo-600">${esc(item.name)}</a>
-        ${item.category_name ? `<p class="text-xs text-slate-500">${esc(item.category_name)}</p>` : ''}
-        <p class="mt-1 text-sm text-slate-600">${formatPrice(item.price)} each</p>
+        <a href="${url}" class="line-clamp-2 font-bold text-ink transition hover:text-primary-600">${esc(item.name)}</a>
+        ${
+          item.category_name
+            ? `<span class="mt-1.5 inline-block rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-semibold text-primary-700">${esc(item.category_name)}</span>`
+            : ''
+        }
+        <p class="mt-1.5 text-sm text-muted">${formatPrice(item.price)} each</p>
       </div>
-      <div class="flex items-center gap-4">
-        <div class="flex items-center rounded-lg border border-slate-300">
+
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div class="flex items-center overflow-hidden rounded-xl border-2 border-border">
           <button type="button" data-action="dec" data-id="${item.product_id}" ${item.quantity <= 1 ? 'disabled' : ''}
-            class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40" aria-label="Decrease quantity">-</button>
-          <span class="min-w-8 text-center text-sm font-medium">${item.quantity}</span>
+            class="${STEP_BTN}" aria-label="Decrease quantity">${icon('minus', 'h-4 w-4')}</button>
+          <span class="min-w-8 text-center text-sm font-bold tabular-nums" aria-live="polite">${item.quantity}</span>
           <button type="button" data-action="inc" data-id="${item.product_id}" ${item.quantity >= MAX_QUANTITY ? 'disabled' : ''}
-            class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 disabled:opacity-40" aria-label="Increase quantity">+</button>
+            class="${STEP_BTN}" aria-label="Increase quantity">${icon('plus', 'h-4 w-4')}</button>
         </div>
-        <p class="w-20 text-right font-semibold text-slate-900">${formatPrice(item.subtotal)}</p>
-        <button type="button" data-action="remove" data-id="${item.product_id}" class="text-sm font-medium text-red-600 hover:underline">Remove</button>
+
+        <p class="w-20 text-right font-extrabold text-ink">${formatPrice(item.subtotal)}</p>
+
+        <button type="button" data-action="remove" data-id="${item.product_id}"
+          class="flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-red-50 hover:text-red-600 active:scale-90"
+          aria-label="Remove ${esc(item.name)}">${icon('trash', 'h-[18px] w-[18px]')}</button>
       </div>
     </div>
   </li>`;
@@ -66,36 +100,48 @@ function itemHtml(item) {
 
 function summaryHtml(cart) {
   const s = cart.summary;
-  return `<aside class="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-24">
-    <h2 class="font-semibold text-slate-900">Order summary</h2>
-    <dl class="mt-4 space-y-2 text-sm">
-      <div class="flex justify-between"><dt class="text-slate-600">Items</dt><dd>${s.count}</dd></div>
-      <div class="flex justify-between"><dt class="text-slate-600">Subtotal</dt><dd>${formatPrice(s.subtotal)}</dd></div>
-      ${s.discount > 0 ? `<div class="flex justify-between"><dt class="text-slate-600">Discount</dt><dd>-${formatPrice(s.discount)}</dd></div>` : ''}
-      <div class="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-900"><dt>Total</dt><dd>${formatPrice(s.total)}</dd></div>
+  return `<aside class="${CARD} h-fit p-6 shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)] lg:sticky lg:top-24">
+    <h2 class="text-lg font-extrabold text-ink">Order summary</h2>
+    <dl class="mt-5 space-y-3 text-sm">
+      <div class="flex justify-between"><dt class="text-ink-2">Items</dt><dd class="font-semibold text-ink">${s.count}</dd></div>
+      <div class="flex justify-between"><dt class="text-ink-2">Subtotal</dt><dd class="font-semibold text-ink">${formatPrice(s.subtotal)}</dd></div>
+      ${
+        s.discount > 0
+          ? `<div class="flex justify-between"><dt class="text-ink-2">Discount</dt><dd class="font-semibold text-secondary-500">-${formatPrice(s.discount)}</dd></div>`
+          : ''
+      }
+      <div class="flex items-baseline justify-between border-t border-border pt-4 text-ink"><dt class="font-bold">Total</dt><dd class="text-2xl font-extrabold">${formatPrice(s.total)}</dd></div>
     </dl>
-    <a href="/checkout" class="btn-primary mt-5 block text-center">Proceed to Checkout</a>
-    <a href="/shop" class="mt-3 block text-center text-sm font-medium text-indigo-600 hover:underline">Continue shopping</a>
+    <a href="/checkout" class="btn-primary mt-6 flex w-full items-center justify-center gap-2">
+      Proceed to Checkout ${icon('arrow', 'h-4 w-4')}
+    </a>
+    <a href="/shop" class="mt-3 block text-center text-sm font-semibold text-primary-600 transition hover:text-primary-700">Continue shopping</a>
+    <p class="mt-5 flex items-center justify-center gap-1.5 text-xs text-muted">${icon('lock', 'h-3.5 w-3.5')} Secure checkout. Instant download.</p>
   </aside>`;
+}
+
+function emptyHtml() {
+  return `<div class="${CARD} mx-auto max-w-lg border-dashed px-6 py-14 text-center">
+    <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 text-primary-600">${icon('cart', 'h-8 w-8')}</span>
+    <p class="mt-5 text-xl font-extrabold text-ink">Your cart is empty</p>
+    <p class="mt-1 text-sm text-ink-2">Find something useful in the shop.</p>
+    <a href="/shop" class="btn-primary mt-6 inline-flex items-center gap-2">Browse products ${icon('arrow', 'h-4 w-4')}</a>
+  </div>`;
 }
 
 function renderCart(root, cart) {
   if (!cart.items.length) {
-    root.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-      <p class="text-lg font-semibold text-slate-800">Your cart is empty</p>
-      <p class="mt-1 text-sm text-slate-500">Find something useful in the shop.</p>
-      <a href="/shop" class="btn-primary mt-5 inline-block">Browse products</a>
-    </div>`;
+    root.innerHTML = emptyHtml();
     return;
   }
 
   const notice =
     cart.removed > 0
-      ? '<div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">Some items were removed because they are no longer available.</div>'
+      ? `<div class="mb-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">${icon('alert', 'h-4 w-4 shrink-0')} Some items were removed because they are no longer available.</div>`
       : '';
 
   root.innerHTML = `${notice}<div class="grid gap-6 lg:grid-cols-3">
-    <ul class="min-w-0 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white px-4 shadow-sm lg:col-span-2">
+    <ul class="${CARD} min-w-0 divide-y divide-border shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)] lg:col-span-2">
       ${cart.items.map(itemHtml).join('')}
     </ul>
     ${summaryHtml(cart)}
@@ -104,15 +150,14 @@ function renderCart(root, cart) {
 
 async function initCartPage() {
   const root = document.getElementById('cart-root');
-  root.innerHTML = '<p class="py-10 text-center text-slate-500">Loading...</p>';
+  root.innerHTML = skeletonHtml();
 
   let cart;
   try {
     cart = await getCart();
     renderCart(root, cart);
   } catch (err) {
-    root.innerHTML =
-      '<div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">Could not load your cart. Please refresh the page.</div>';
+    root.innerHTML = `<div class="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">${icon('alert', 'h-4 w-4 shrink-0')} Could not load your cart. Please refresh the page.</div>`;
     return;
   }
 
@@ -128,13 +173,14 @@ async function initCartPage() {
     try {
       if (button.dataset.action === 'remove') {
         cart = await removeFromCart(id);
+        toast('Item removed');
       } else {
         const change = button.dataset.action === 'inc' ? 1 : -1;
         cart = await updateQuantity(id, item.quantity + change);
       }
       renderCart(root, cart);
     } catch (err) {
-      toast(err.message);
+      toast(err.message, 3500, 'error');
       button.disabled = false;
     }
   });

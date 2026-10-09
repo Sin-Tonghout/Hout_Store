@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { productCard, productSkeletons, errorHtml, esc } from './ui.js';
+import { productCard, productSkeletons, errorHtml, esc, ICONS, revealAll } from './ui.js';
 
 const PER_PAGE = 9;
 
@@ -36,32 +36,31 @@ function flatten(categories) {
 }
 
 function renderChips(categories) {
-  const chip = (label, slug, active, size) => {
+  const chip = (label, slug, active) => {
     const style = active
-      ? 'border-indigo-600 bg-indigo-600 text-white'
-      : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400';
-    return `<a href="${esc(buildUrl({ category: slug, page: 1 }))}"
-      class="rounded-full border font-medium ${size} ${style}">${esc(label)}</a>`;
+      ? 'border-primary-500 bg-primary-500 text-white shadow-card'
+      : 'border-border bg-surface text-ink-2 hover:-translate-y-0.5 hover:border-primary-500 hover:text-primary-600';
+    return `<a href="${esc(buildUrl({ category: slug, page: 1 }))}" ${active ? 'aria-current="true"' : ''}
+      class="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-semibold transition duration-150 ${style}">
+      ${active ? ICONS.check('h-3.5 w-3.5') : ''}${esc(label)}</a>`;
   };
 
   const subChip = (label, slug, active) => {
     const style = active
-      ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-      : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-400';
+      ? 'border-secondary-500 bg-secondary-50 text-secondary-600'
+      : 'border-border bg-surface text-ink-2 hover:border-secondary-500 hover:text-secondary-600';
     return `<a href="${esc(buildUrl({ category: slug, page: 1 }))}"
-      class="rounded-full border px-3 py-1 text-xs font-medium ${style}">${esc(label)}</a>`;
+      class="rounded-full border px-3 py-1 text-xs font-semibold transition ${style}">${esc(label)}</a>`;
   };
 
-  // the top-level category that is selected, or that owns the selected sub-category
   const activeTop = categories.find(
     (c) => c.slug === state.category || (c.children || []).some((child) => child.slug === state.category)
   );
 
+  chips.className = 'flex flex-wrap gap-2';
   chips.innerHTML =
-    chip('All', '', state.category === '', 'px-4 py-1.5 text-sm') +
-    categories
-      .map((c) => chip(c.name, c.slug, Boolean(activeTop) && activeTop.id === c.id, 'px-4 py-1.5 text-sm'))
-      .join('');
+    chip('All', '', state.category === '') +
+    categories.map((c) => chip(c.name, c.slug, Boolean(activeTop) && activeTop.id === c.id)).join('');
 
   if (activeTop && activeTop.children.length) {
     subChips.className = 'mt-3 flex flex-wrap gap-2';
@@ -82,26 +81,51 @@ function renderCount(total, categories) {
   resultCount.textContent = parts.join(' ');
 }
 
+// 1 … 4 [5] 6 … 12
+function pageList(page, totalPages) {
+  const wanted = new Set([1, totalPages, page - 1, page, page + 1]);
+  const pages = [...wanted].filter((n) => n >= 1 && n <= totalPages).sort((a, b) => a - b);
+  const out = [];
+  pages.forEach((n, i) => {
+    if (i > 0 && n - pages[i - 1] > 1) out.push('gap');
+    out.push(n);
+  });
+  return out;
+}
+
 function renderPagination({ page, totalPages }) {
   if (totalPages <= 1) {
     pagination.innerHTML = '';
     return;
   }
-  const link = (label, target, disabled) =>
-    disabled
-      ? `<span class="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-300">${label}</span>`
-      : `<a href="${esc(buildUrl({ page: target }))}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100">${label}</a>`;
 
-  pagination.innerHTML = `${link('Previous', page - 1, page <= 1)}
-    <span class="text-sm text-slate-600">Page ${page} of ${totalPages}</span>
-    ${link('Next', page + 1, page >= totalPages)}`;
+  const arrow = (label, icon, target, disabled) =>
+    disabled
+      ? `<span class="btn btn-small btn-ghost opacity-40" aria-disabled="true">${icon}${label}</span>`
+      : `<a href="${esc(buildUrl({ page: target }))}" class="btn btn-small btn-secondary">${icon}${label}</a>`;
+
+  const numbers = pageList(page, totalPages)
+    .map((n) =>
+      n === 'gap'
+        ? `<span class="px-1 text-muted" aria-hidden="true">…</span>`
+        : n === page
+          ? `<span aria-current="page" class="flex h-9 min-w-9 items-center justify-center rounded-control bg-primary-500 px-2 text-sm font-bold text-white">${n}</span>`
+          : `<a href="${esc(buildUrl({ page: n }))}" class="flex h-9 min-w-9 items-center justify-center rounded-control border border-border bg-surface px-2 text-sm font-semibold text-ink-2 transition hover:border-primary-500 hover:text-primary-600">${n}</a>`
+    )
+    .join('');
+
+  pagination.className = 'mt-10 flex flex-wrap items-center justify-center gap-2';
+  pagination.innerHTML = `${arrow('Previous', ICONS.arrowLeft('h-4 w-4'), page - 1, page <= 1)}
+    <div class="flex items-center gap-1.5">${numbers}</div>
+    ${arrow('Next', ICONS.arrowRight('h-4 w-4'), page + 1, page >= totalPages)}`;
 }
 
 function emptyState() {
-  return `<div class="col-span-full rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-    <p class="font-medium text-slate-700">No products found</p>
-    <p class="mt-1 text-sm text-slate-500">Try a different search or category.</p>
-    <a href="/shop" class="mt-4 inline-block text-sm font-medium text-indigo-600 hover:underline">Clear filters</a>
+  return `<div class="card col-span-full flex flex-col items-center gap-3 p-12 text-center">
+    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-600">${ICONS.search('h-7 w-7')}</span>
+    <p class="t-h3 text-ink">No products found</p>
+    <p class="max-w-sm text-sm text-ink-2">We could not find anything for these filters. Try a different search or browse every category.</p>
+    <a href="/shop" class="btn btn-primary mt-2">Clear filters</a>
   </div>`;
 }
 
@@ -132,6 +156,7 @@ async function load() {
     renderCount(info.total, categories);
     grid.innerHTML = products.length ? products.map(productCard).join('') : emptyState();
     renderPagination(info);
+    revealAll(grid);
   } catch (err) {
     resultCount.textContent = '';
     grid.innerHTML = errorHtml('Could not load products. Please refresh the page.');
