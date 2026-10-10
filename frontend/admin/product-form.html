@@ -6,22 +6,25 @@
   <title>Product | Admin</title>
   <link rel="stylesheet" href="/css/output.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-  <aside id="admin-sidebar" class="bg-slate-900 md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-60 md:overflow-y-auto"></aside>
+<body class="text-ink antialiased">
+  <aside id="admin-sidebar" class="bg-ink md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-60 md:overflow-y-auto"></aside>
 
   <div class="md:pl-60">
-    <header id="admin-topbar" class="sticky top-0 z-20 border-b border-slate-200 bg-white"></header>
+    <header id="admin-topbar" class="sticky top-0 z-20 border-b border-border bg-surface"></header>
 
     <main class="p-4 md:p-8">
-      <div class="flex items-center gap-3">
-        <button type="button" data-back data-fallback="/admin/products"
-          class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">&larr; Back</button>
-        <h1 id="form-title" class="text-2xl font-bold text-slate-900">Add product</h1>
-      </div>
+      <button type="button" data-back data-fallback="/admin/products"
+        class="group mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 transition hover:text-primary-600">
+        <svg class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6"/><path d="m11 6-6 6 6 6"/></svg>
+        Back
+      </button>
 
-      <div id="form-error" class="mt-4 hidden max-w-3xl rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"></div>
+      <p class="text-sm font-bold uppercase tracking-wider text-primary-600">Catalog</p>
+      <h1 id="form-title" class="mt-1 text-3xl font-extrabold tracking-tight text-ink">Add product</h1>
 
-      <form id="product-form" class="mt-6 max-w-3xl space-y-5 rounded-xl border border-slate-200 bg-white p-6" novalidate>
+      <div id="form-error" role="alert" class="mt-4 hidden max-w-3xl rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700"></div>
+
+      <form id="product-form" class="mt-6 max-w-3xl space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)]" novalidate>
         <div>
           <label for="name" class="form-label">Product name *</label>
           <input id="name" name="name" type="text" maxlength="200" class="form-input" />
@@ -30,7 +33,7 @@
         <div>
           <label for="slug" class="form-label">Slug</label>
           <input id="slug" name="slug" type="text" maxlength="220" class="form-input" placeholder="created from the name if empty" />
-          <p class="mt-1 text-xs text-slate-500">Lowercase letters, numbers and hyphens. This is the product page address.</p>
+          <p class="mt-1.5 text-xs font-medium text-muted">Lowercase letters, numbers and hyphens. This is the product page address.</p>
         </div>
 
         <div>
@@ -75,8 +78,8 @@
             </select>
           </div>
           <div class="flex items-end">
-            <label class="flex items-center gap-2 pb-2 text-sm font-medium text-slate-700">
-              <input id="featured" type="checkbox" class="h-4 w-4 rounded border-slate-300" />
+            <label class="flex cursor-pointer items-center gap-2 pb-2.5 text-sm font-semibold text-ink-2">
+              <input id="featured" type="checkbox" class="h-4 w-4 rounded border-border text-primary-600 focus:ring-primary-500" />
               Featured on the home page
             </label>
           </div>
@@ -86,26 +89,26 @@
           <label for="cover_image" class="form-label">Cover image</label>
           <div id="cover-current" class="mt-2 hidden"></div>
           <input id="cover_image" name="cover_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-            class="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200" />
-          <p class="mt-1 text-xs text-slate-500">JPG, PNG or WebP, up to 2 MB.</p>
-          <label id="remove-cover-wrap" class="mt-2 hidden items-center gap-2 text-sm text-slate-700">
-            <input id="remove_cover" name="remove_cover" type="checkbox" value="1" class="h-4 w-4 rounded border-slate-300" />
+            class="mt-2 block w-full text-sm text-ink-2 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary-100 file:px-4 file:py-2 file:text-sm file:font-bold file:text-primary-700 hover:file:bg-primary-50" />
+          <p class="mt-1.5 text-xs font-medium text-muted">JPG, PNG or WebP, up to 2 MB.</p>
+          <label id="remove-cover-wrap" class="mt-2 hidden cursor-pointer items-center gap-2 text-sm font-semibold text-ink-2">
+            <input id="remove_cover" name="remove_cover" type="checkbox" value="1" class="h-4 w-4 rounded border-border text-primary-600 focus:ring-primary-500" />
             Remove the current cover image
           </label>
         </div>
 
         <div>
           <label for="digital_file" class="form-label">Digital file</label>
-          <p id="file-current" class="mt-1 text-sm text-slate-600"></p>
+          <p id="file-current" class="mt-1 text-sm text-ink-2"></p>
           <input id="digital_file" name="digital_file" type="file"
-            class="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200" />
-          <p class="mt-1 text-xs text-slate-500">
+            class="mt-2 block w-full text-sm text-ink-2 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary-100 file:px-4 file:py-2 file:text-sm file:font-bold file:text-primary-700 hover:file:bg-primary-50" />
+          <p class="mt-1.5 text-xs font-medium text-muted">
             zip, rar, 7z, pdf, epub, docx, xlsx, pptx, psd, ai, fig, mp4, mp3, txt, csv, json. Up to 500 MB.
             A product needs a file before it can be published. This file is private and only paying customers can download it.
           </p>
         </div>
 
-        <div class="flex gap-3 pt-2">
+        <div class="flex gap-3 border-t border-border pt-5">
           <button type="submit" class="btn-primary">Save Product</button>
           <a href="/admin/products" class="btn-secondary">Cancel</a>
         </div>

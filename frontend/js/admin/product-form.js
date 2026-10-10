@@ -35,11 +35,11 @@ function fill(p) {
   const coverBox = $('cover-current');
   coverBox.classList.remove('hidden');
   if (p.cover_image) {
-    coverBox.innerHTML = `<div class="h-24 w-32 overflow-hidden rounded-lg border border-slate-200">${coverHtml(p)}</div>`;
+    coverBox.innerHTML = `<div class="h-24 w-32 overflow-hidden rounded-xl border-2 border-border">${coverHtml(p)}</div>`;
     $('remove-cover-wrap').classList.remove('hidden');
     $('remove-cover-wrap').classList.add('flex');
   } else {
-    coverBox.innerHTML = '<p class="text-sm text-slate-500">No cover image yet.</p>';
+    coverBox.innerHTML = '<p class="text-sm text-muted">No cover image yet.</p>';
   }
 
   $('file-current').textContent = p.has_file

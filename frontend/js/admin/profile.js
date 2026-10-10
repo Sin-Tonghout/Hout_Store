@@ -29,11 +29,11 @@ function hideError(boxId) {
 
 function renderCard(user) {
   $('profile-card').innerHTML = `
-    <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-indigo-600 text-2xl font-bold text-white">${esc(initials(user.name))}</div>
-    <h2 class="mt-4 text-lg font-semibold text-slate-900">${esc(user.name)}</h2>
-    <p class="text-sm text-slate-500">${esc(user.email)}</p>
-    <span class="mt-3 inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">${esc(ROLE_LABELS[user.role] || user.role)}</span>
-    <p class="mt-4 text-xs text-slate-500">Member since ${esc(formatDate(user.created_at))}</p>`;
+    <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary-500 text-2xl font-extrabold text-white">${esc(initials(user.name))}</div>
+    <h2 class="mt-4 text-lg font-extrabold text-ink">${esc(user.name)}</h2>
+    <p class="text-sm text-ink-2">${esc(user.email)}</p>
+    <span class="badge badge-primary mt-3">${esc(ROLE_LABELS[user.role] || user.role)}</span>
+    <p class="mt-4 text-xs font-medium text-muted">Member since ${esc(formatDate(user.created_at))}</p>`;
 }
 
 async function init() {

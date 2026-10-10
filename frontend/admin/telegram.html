@@ -6,35 +6,59 @@
   <title>Telegram | Admin</title>
   <link rel="stylesheet" href="/css/output.css" />
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-  <aside id="admin-sidebar" class="bg-slate-900 md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-60 md:overflow-y-auto"></aside>
+<body class="text-ink antialiased">
+  <aside id="admin-sidebar" class="bg-ink md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-60 md:overflow-y-auto"></aside>
 
   <div class="md:pl-60">
-    <header id="admin-topbar" class="sticky top-0 z-20 border-b border-slate-200 bg-white"></header>
+    <header id="admin-topbar" class="sticky top-0 z-20 border-b border-border bg-surface"></header>
 
     <main class="p-4 md:p-8">
-      <h1 class="text-2xl font-bold text-slate-900">Telegram</h1>
-      <p class="mt-1 text-sm text-slate-500">Order and payment notifications are sent to your configured Telegram chat.</p>
+      <p class="text-sm font-bold uppercase tracking-wider text-primary-600">Notifications</p>
+      <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-ink">Telegram</h1>
+      <p class="mt-1 text-sm text-ink-2">Order and payment notifications are sent to your configured Telegram chat.</p>
 
-      <section class="mt-6 max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="font-semibold text-slate-900">Configuration</h2>
+      <section class="mt-6 max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)]">
+        <h2 class="text-lg font-extrabold text-ink">Configuration</h2>
         <dl id="config-status" class="mt-4 space-y-2 text-sm"></dl>
 
-        <div id="test-result" class="mt-4 hidden rounded-lg border p-3 text-sm"></div>
+        <div id="test-result" role="status" class="mt-4 hidden rounded-xl border p-3 text-sm font-semibold"></div>
 
-        <button id="send-test" type="button" class="btn-primary mt-5">Send test notification</button>
-        <p class="mt-3 text-xs text-slate-500">
+        <button id="send-test" type="button" class="btn-primary mt-5">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          <span>Send test notification</span>
+        </button>
+        <p class="mt-3 text-xs font-medium text-muted">
           Set TELEGRAM_ENABLED, TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in your .env file, then restart the server, to change this.
         </p>
       </section>
 
-      <section class="mt-6 max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="font-semibold text-slate-900">What gets sent</h2>
-        <ul class="mt-3 space-y-1 text-sm text-slate-600">
-          <li>🛒 New order &mdash; when a customer places an order</li>
-          <li>✅ Payment success &mdash; when a payment is confirmed</li>
-          <li>❌ Payment failed &mdash; when a payment attempt fails</li>
-          <li>↩️ Refund &mdash; when an admin refunds an order</li>
+      <section class="mt-6 max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)]">
+        <h2 class="text-lg font-extrabold text-ink">What gets sent</h2>
+        <ul class="mt-4 space-y-3 text-sm text-ink-2">
+          <li class="flex items-center gap-3">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-600">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </span>
+            <span><span class="font-bold text-ink">New order</span> when a customer places an order</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary-500/15 text-secondary-500">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span><span class="font-bold text-ink">Payment success</span> when a payment is confirmed</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-500/15 text-accent-600">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </span>
+            <span><span class="font-bold text-ink">Payment failed</span> when a payment attempt fails</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-highlight-500/30 text-ink">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            </span>
+            <span><span class="font-bold text-ink">Refund</span> when an admin refunds an order</span>
+          </li>
         </ul>
       </section>
     </main>

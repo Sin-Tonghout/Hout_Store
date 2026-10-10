@@ -27,23 +27,35 @@ function fillParentSelect() {
       .join("");
 }
 
+function skeletonRows(count = 5) {
+  return Array.from({ length: count })
+    .map(
+      () => `<tr aria-hidden="true">
+        <td class="px-4 py-3.5"><div class="skeleton h-3.5 w-28"></div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-3.5 w-24"></div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-3.5 w-20"></div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-3.5 w-8"></div></td>
+        <td class="px-4 py-3.5"><div class="skeleton h-5 w-16 rounded-full"></div></td>
+        <td class="px-4 py-3.5"><div class="ml-auto skeleton h-7 w-28"></div></td>
+      </tr>`,
+    )
+    .join("");
+}
+
 function rowHtml(c) {
   const isChild = c.parent_id !== null;
   const nameCell = isChild
-    ? `<td class="py-3 pl-10 pr-4 text-slate-900">&#8627; ${esc(c.name)}</td>`
-    : `<td class="px-4 py-3 font-medium text-slate-900">${esc(c.name)}</td>`;
-  const badge =
-    c.status === "active"
-      ? "bg-emerald-100 text-emerald-700"
-      : "bg-slate-200 text-slate-600";
+    ? `<td class="py-3.5 pl-10 pr-4 text-ink"><span class="text-muted">&#8627;</span> ${esc(c.name)}</td>`
+    : `<td class="px-4 py-3.5 font-bold text-ink">${esc(c.name)}</td>`;
+  const badge = c.status === "active" ? "badge-success" : "badge-neutral";
 
-  return `<tr>
+  return `<tr class="transition hover:bg-surface-2/60">
     ${nameCell}
-    <td class="px-4 py-3 text-slate-600">${esc(c.slug)}</td>
-    <td class="px-4 py-3 text-slate-600">${esc(c.parent_name || "-")}</td>
-    <td class="px-4 py-3 text-slate-600">${c.product_count}</td>
-    <td class="px-4 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold ${badge}">${esc(c.status)}</span></td>
-    <td class="px-4 py-3">
+    <td class="px-4 py-3.5 text-ink-2">${esc(c.slug)}</td>
+    <td class="px-4 py-3.5 text-ink-2">${esc(c.parent_name || "-")}</td>
+    <td class="px-4 py-3.5 text-ink-2">${c.product_count}</td>
+    <td class="px-4 py-3.5"><span class="badge ${badge} capitalize">${esc(c.status)}</span></td>
+    <td class="px-4 py-3.5">
       <div class="flex justify-end gap-2 whitespace-nowrap">
         <button type="button" data-action="edit" data-id="${c.id}" class="btn-sm btn-sm-indigo">Edit</button>
         <button type="button" data-action="delete" data-id="${c.id}" data-name="${esc(c.name)}" class="btn-sm btn-sm-red">Delete</button>
@@ -53,15 +65,16 @@ function rowHtml(c) {
 }
 
 async function load() {
+  rows.innerHTML = skeletonRows();
   try {
     const { data } = await api("/api/admin/categories");
     categories = data.categories;
     rows.innerHTML = categories.length
       ? categories.map(rowHtml).join("")
-      : '<tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">No categories yet</td></tr>';
+      : '<tr><td colspan="6" class="px-4 py-12 text-center text-sm font-semibold text-muted">No categories yet</td></tr>';
     fillParentSelect();
   } catch (err) {
-    rows.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-red-600">${esc(err.message)}</td></tr>`;
+    rows.innerHTML = `<tr><td colspan="6" class="px-4 py-12 text-center text-sm font-semibold text-error">${esc(err.message)}</td></tr>`;
   }
 }
 
@@ -154,7 +167,7 @@ rows.addEventListener("click", async (event) => {
       if (editingId === id) resetForm();
       await load();
     } catch (err) {
-      toast(err.message);
+      toast(err.message, 3500, "error");
     }
   }
 });
