@@ -9,3 +9,6 @@ storage/products/*
 
 storage/covers/
 storage/tmp/
+# local backups
+*.bak
+*.before-*
