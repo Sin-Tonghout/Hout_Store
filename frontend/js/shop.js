@@ -168,3 +168,11 @@ sortSelect.addEventListener('change', () => {
 });
 
 load();
+
+// Search box shown on phones: keeps the chosen category and sort order
+const searchInput = document.getElementById('shop-search-input');
+searchInput.value = state.search;
+document.getElementById('shop-search').addEventListener('submit', (event) => {
+  event.preventDefault();
+  window.location.href = buildUrl({ search: searchInput.value.trim(), page: 1 });
+});

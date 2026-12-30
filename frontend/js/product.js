@@ -122,7 +122,7 @@ function renderProduct({ product: p, related }) {
   ];
 
   const priceBlock = `
-    <span class="text-4xl font-extrabold tracking-tight text-ink">${formatPrice(p.price)}</span>
+    <span class="text-3xl font-extrabold tracking-tight text-ink">${formatPrice(p.price)}</span>
     ${
       hasDiscount
         ? `<span class="text-lg text-muted line-through">${formatPrice(p.compare_price)}</span>
@@ -131,7 +131,7 @@ function renderProduct({ product: p, related }) {
     }`;
 
   root.innerHTML = `
-    <div class="mb-4">${backButtonHtml("/shop")}</div>
+    
 
     <nav class="text-sm text-muted" aria-label="Breadcrumb">
       <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -143,7 +143,7 @@ function renderProduct({ product: p, related }) {
       </ol>
     </nav>
 
-    <div class="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-12" data-reveal>
+    <div class="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-10" data-reveal>
       <!-- Cover -->
       <div class="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-surface-2 lg:sticky lg:top-28">
         <div class="h-full w-full transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">${coverHtml(p)}</div>
@@ -152,25 +152,22 @@ function renderProduct({ product: p, related }) {
             ? `<span class="absolute left-4 top-4 rounded-full bg-highlight-500 px-3 py-1.5 text-xs font-extrabold text-ink">-${percent}%</span>`
             : ""
         }
-        <span class="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-primary-700">
-          ${svg(ICON.bolt, "h-3.5 w-3.5")} Instant download
-        </span>
       </div>
 
       <!-- Details -->
       <div>
         ${p.category_name ? `<span class="inline-flex rounded-full bg-primary-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-700">${esc(p.category_name)}</span>` : ""}
-        <h1 class="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">${esc(p.name)}</h1>
-        ${p.short_description ? `<p class="mt-3 text-lg leading-8 text-ink-2">${esc(p.short_description)}</p>` : ""}
+        <h1 class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">${esc(p.name)}</h1>
+        ${p.short_description ? `<p class="mt-2 text-base leading-7 text-ink-2">${esc(p.short_description)}</p>` : ""}
 
         ${
           meta.length
-            ? `<dl class="mt-6 grid grid-cols-2 gap-3">
+            ? `<dl class="mt-6 grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
                 ${meta
                   .map(
                     ([label, value]) => `
-                  <div class="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3.5">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-100 text-primary-600">${svg(ICON[META_ICON[label]])}</span>
+                  <div class="flex items-center gap-3 rounded-2xl border border-border bg-surface p-2.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-600">${svg(ICON[META_ICON[label]])}</span>
                     <div class="min-w-0">
                       <dt class="text-xs font-semibold uppercase tracking-wider text-muted">${label}</dt>
                       <dd class="truncate text-sm font-bold text-ink">${esc(value)}</dd>
@@ -183,10 +180,10 @@ function renderProduct({ product: p, related }) {
         }
 
         <!-- Purchase -->
-        <div class="mt-6 rounded-3xl border border-border bg-surface p-5 sm:p-6">
+        <div class="mt-6 border-t border-border pt-5">
           <div class="flex flex-wrap items-baseline gap-3">${priceBlock}</div>
 
-          <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
             <button type="button" data-action="add" class="btn-primary h-12 flex-1 justify-center text-base disabled:opacity-70">
               ${svg(ICON.cart)}<span>Add to Cart</span>
             </button>
@@ -194,25 +191,13 @@ function renderProduct({ product: p, related }) {
               ${svg(ICON.bolt)}<span>Buy Now</span>
             </button>
           </div>
-
-          <ul class="mt-6 space-y-4 border-t border-border pt-5">
-            ${perks
-              .map(
-                ([ic, title, text]) => `
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary-500/15 text-secondary-500">${svg(ICON[ic], "h-4 w-4")}</span>
-                <p class="text-sm leading-6 text-ink-2"><span class="font-bold text-ink">${title}.</span> ${text}</p>
-              </li>`,
-              )
-              .join("")}
-          </ul>
         </div>
       </div>
     </div>
 
     ${
       p.description
-        ? `<section class="mt-14" data-reveal>
+        ? `<section class="mt-10" data-reveal>
             <p class="text-sm font-bold uppercase tracking-wider text-accent-600">Details</p>
             <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink">About this product</h2>
             <div class="mt-4 max-w-3xl whitespace-pre-line text-base leading-8 text-ink-2">${esc(p.description)}</div>
@@ -222,7 +207,7 @@ function renderProduct({ product: p, related }) {
 
     ${
       related.length
-        ? `<section class="mt-14" data-reveal>
+        ? `<section class="mt-10" data-reveal>
             <p class="text-sm font-bold uppercase tracking-wider text-primary-600">Keep exploring</p>
             <h2 class="mt-1 text-2xl font-extrabold tracking-tight text-ink">Related Products</h2>
             <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">${related.map(productCard).join("")}</div>
@@ -277,6 +262,8 @@ function renderProduct({ product: p, related }) {
   });
 
   revealAll(root);
+  // keep the footer clear of the phone purchase bar
+  document.body.classList.add("pb-24", "lg:pb-0");
 }
 
 async function load() {
@@ -291,3 +278,8 @@ async function load() {
 }
 
 load();
+
+// Re-enable "Buy Now" when the page is restored with the Back button
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) root.querySelector('[data-action="buy"]')?.removeAttribute("disabled");
+});

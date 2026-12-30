@@ -81,6 +81,11 @@ function render(order) {
           ${outcomeButton('failed')}
           ${outcomeButton('cancelled')}
         </div>
+
+        <div class="mt-6 border-t border-border pt-5">
+          <p class="text-sm text-ink-2">Want to pay with ABA PAY or KHQR instead?</p>
+          <a href="/orders/${encodeURIComponent(orderId)}/pay/aba" class="btn-secondary mt-3 w-full">${icon('qr', 'h-5 w-5')} Pay with ABA PayWay</a>
+        </div>
       </section>
 
       <aside class="${CARD} h-fit p-6 md:col-span-2 md:sticky md:top-24">

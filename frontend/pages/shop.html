@@ -1,49 +1,49 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shop | Hout Store</title>
-    <link rel="stylesheet" href="/css/output.css" />
-  </head>
-  <body class="flex min-h-screen flex-col text-ink antialiased">
-    <div id="site-header" class="sticky top-0 z-40 min-h-16"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop | Hout Store</title>
+  <link rel="stylesheet" href="/css/output.css" />
+</head>
+<body class="flex min-h-screen flex-col text-ink antialiased">
+  <div id="site-header" class="sticky top-0 z-40 min-h-16"></div>
 
-    <main class="flex-1">
-      <section class="border-b border-border bg-surface">
-        <div class="mx-auto max-w-[1400px] px-5 py-10 lg:px-8">
-          <p class="text-sm font-bold uppercase tracking-wider text-primary-600">Catalog</p>
-          <h1 class="mt-1 text-4xl font-extrabold tracking-tight text-ink">Shop</h1>
-          <p class="mt-2 text-ink-2">Browse all digital products.</p>
-
-          <div id="category-chips" class="mt-6 flex flex-wrap gap-2"></div>
-          <div id="subcategory-chips"></div>
-        </div>
-      </section>
-
+  <main class="flex-1">
+    <section class="border-b border-border bg-surface">
       <div class="mx-auto max-w-[1400px] px-5 py-8 lg:px-8">
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
-          <p id="result-count" class="text-sm font-semibold text-ink-2" aria-live="polite"></p>
-          <label class="flex items-center gap-2 text-sm font-semibold text-ink-2">
-            Sort by
-            <select id="sort-select" class="input h-9 w-auto py-1.5 pl-3 pr-8 text-sm">
-              <option value="newest">Newest</option>
-              <option value="price_asc">Price: low to high</option>
-              <option value="price_desc">Price: high to low</option>
-              <option value="name">Name A-Z</option>
-            </select>
-          </label>
-        </div>
-
-        <div id="product-grid" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
-
-        <nav id="pagination" class="mt-10 flex items-center justify-center gap-3" aria-label="Pagination"></nav>
+        <h1 class="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Shop</h1>
+        <form id="shop-search" role="search" class="mt-4 flex gap-2 md:hidden">
+          <input id="shop-search-input" type="search" aria-label="Search products" placeholder="Search products" class="form-input mt-0 min-w-0 flex-1 text-base" />
+          <button type="submit" class="btn-primary">Search</button>
+        </form>
+        <div id="category-chips" class="mt-5 flex flex-wrap gap-2"></div>
+        <div id="subcategory-chips"></div>
       </div>
-    </main>
+    </section>
 
-    <div id="site-footer"></div>
+    <div class="mx-auto max-w-[1400px] px-5 py-8 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="result-count" class="font-semibold text-ink-2" aria-live="polite"></p>
+        <label class="flex items-center gap-2 text-sm font-semibold text-ink-2">
+          Sort by
+          <select id="sort-select" class="input w-auto py-2 text-sm">
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+            <option value="name">Name A-Z</option>
+          </select>
+        </label>
+      </div>
 
-    <script type="module" src="/js/navbar.js"></script>
-    <script type="module" src="/js/shop.js"></script>
-  </body>
+      <div id="product-grid" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+      <nav id="pagination" aria-label="Pagination"></nav>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="/js/navbar.js"></script>
+  <script type="module" src="/js/shop.js"></script>
+</body>
 </html>

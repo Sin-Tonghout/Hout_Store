@@ -54,8 +54,8 @@ function render(user, cart) {
   const s = cart.summary;
 
   root.innerHTML = `${stepperHtml()}
-  <div class="grid gap-6 lg:grid-cols-3">
-    <div class="min-w-0 space-y-6 lg:col-span-2">
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div class="min-w-0 space-y-6">
 
       <section class="${CARD} p-6">
         <h2 class="text-lg font-extrabold text-ink">Customer information</h2>
@@ -141,8 +141,8 @@ function render(user, cart) {
 }
 
 function skeletonHtml() {
-  return `<div class="grid animate-pulse gap-6 lg:grid-cols-3" aria-busy="true">
-    <div class="space-y-6 lg:col-span-2">
+  return `<div class="grid animate-pulse gap-6 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
+    <div class="space-y-6">
       <div class="${CARD} h-44 bg-surface-2"></div>
       <div class="${CARD} h-56 bg-surface-2"></div>
     </div>

@@ -1,0 +1,157 @@
+import { api } from "./api.js";
+import { esc, formatPrice, formatDate, ICONS, coverHtml } from "./ui.js";
+import { icon } from "./icons.js";
+
+const CARD = "rounded-2xl border border-border bg-surface";
+const ORDER_BADGES = { pending: "badge-warning", processing: "badge-info", completed: "badge-success", cancelled: "badge-neutral", refunded: "badge-error" };
+const PAYMENT_BADGES = { pending: "badge-warning", success: "badge-success", failed: "badge-error", cancelled: "badge-neutral", refunded: "badge-error" };
+
+const badge = (map, value, label = "") =>
+  `<span class="badge ${map[value] || "badge-neutral"} capitalize">${label}${esc(value)}</span>`;
+const isPayable = (o) => o.status === "pending" && ["pending", "failed", "cancelled"].includes(o.payment_status);
+const badges = (o) => badge(ORDER_BADGES, o.status, "Order: ") + badge(PAYMENT_BADGES, o.payment_status, "Payment: ");
+
+const emptyState = (title, text, href, action) => `<div class="${CARD} mx-auto max-w-lg px-6 py-14 text-center">
+  <p class="text-xl font-extrabold text-ink">${title}</p>
+  <p class="mt-1 text-ink-2">${text}</p>
+  <a href="${href}" class="btn-primary mt-6">${action}</a>
+</div>`;
+
+const loading = `<div class="space-y-3" aria-busy="true">${'<div class="h-24 animate-pulse rounded-2xl bg-surface-2 motion-reduce:animate-none"></div>'.repeat(3)}</div>`;
+
+function handleError(root, err) {
+  if (err.status === 401) {
+    window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+    return;
+  }
+  root.innerHTML = `<p class="rounded-xl border border-red-200 bg-red-50 p-4 font-semibold text-red-700" role="alert">${esc(err.message)}</p>`;
+}
+
+async function loadList(root) {
+  root.innerHTML = loading;
+  try {
+    const { data } = await api("/api/orders");
+    if (!data.orders.length) {
+      root.innerHTML = emptyState("No orders yet", "Your orders will appear here.", "/shop", "Browse products");
+      return;
+    }
+    root.innerHTML = `<ul class="space-y-4">${data.orders.map((o) => {
+      const pay = isPayable(o);
+      const paid = o.payment_status === "success";
+      const [title, color, tint, line] = pay
+        ? [o.payment_status === "pending" ? "Waiting for payment" : "Payment not completed", "text-accent-600", "bg-accent-500/10", "border-accent-500/40"]
+        : paid
+          ? ["Paid", "text-secondary-600", "bg-secondary-500/10", "border-secondary-500/40"]
+          : [`Order ${o.status}`, "text-ink-2", "bg-surface-2", "border-border"];
+
+      return `<li class="flex overflow-hidden rounded-2xl border ${line} bg-surface">
+        <div class="min-w-0 flex-1 p-5">
+          <p class="text-lg font-extrabold ${color}">${esc(title)}</p>
+          <p class="mt-2 break-words text-sm font-bold text-ink">${esc(o.order_number)}</p>
+          <p class="text-sm text-muted">${esc(formatDate(o.created_at))} &middot; Items: ${o.item_count}</p>
+        </div>
+        <div class="${tint} ${line} flex w-36 shrink-0 flex-col items-center justify-center gap-3 border-l-2 border-dashed p-4 sm:w-56">
+          <p class="text-2xl font-extrabold sm:text-3xl ${color}">${formatPrice(o.total)}</p>
+          <a href="/orders/${o.id}${pay ? "/pay" : ""}" class="${pay ? "btn-accent btn" : "btn-secondary"} w-full">${pay ? "Pay now" : "View"}</a>
+          ${pay ? `<a href="/orders/${o.id}" class="text-sm font-bold text-ink-2">Details</a>` : ""}
+        </div>
+      </li>`;
+    }).join("")}</ul>`;
+  } catch (err) {
+    handleError(root, err);
+  }
+}
+
+function downloadHtml(d) {
+  if (!d) return "";
+  if (d.expired) return '<span class="badge badge-error">Link expired</span>';
+  if (d.limit_reached) return '<span class="badge badge-error">Limit reached</span>';
+  return `<a href="/api/download/${d.token}" class="btn-primary btn-small">Download</a>
+    <p class="mt-1 text-xs text-muted">${d.downloads_used} / ${d.downloads_max} used</p>`;
+}
+
+const row = (label, value) => `<div class="flex justify-between"><dt class="text-ink-2">${label}</dt><dd class="font-semibold">${value}</dd></div>`;
+
+async function loadDetail(root) {
+  root.innerHTML = loading;
+  const id = window.location.pathname.split("/").filter(Boolean).pop();
+  try {
+    const { data } = await api(`/api/orders/${encodeURIComponent(id)}`);
+    const o = data.order;
+    const pay = isPayable(o);
+    const paid = o.payment_status === "success";
+    document.title = `${o.order_number} | Hout Store`;
+
+    const [heading, help] = pay
+      ? ["Complete your payment", o.payment_status === "pending" ? "Your files unlock after payment." : "The last payment did not go through. You can try again."]
+      : paid
+        ? ["Your files are ready", "Download them below."]
+        : [`Order ${o.status}`, "There is nothing to pay or download."];
+
+    root.innerHTML = `
+      <a href="/orders" class="font-semibold text-primary-600">&larr; All orders</a>
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-ink">${esc(heading)}</h1>
+      <p class="mt-1 text-ink-2">${help}</p>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <ul class="${CARD} divide-y divide-border">${o.items.map((item) => `
+          <li class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-xl" data-product="${item.product_id}">${coverHtml({ name: item.product_name }, true)}</div>
+            <div class="min-w-0 flex-1">
+              <p class="text-lg font-bold text-ink">${esc(item.product_name)}</p>
+              <p class="text-muted">${formatPrice(item.price)} x ${item.quantity}</p>
+            </div>
+            <div class="sm:text-right">${downloadHtml(item.download)}</div>
+          </li>`).join("")}</ul>
+
+        <aside class="${CARD} p-5 ${pay ? "order-first lg:order-none" : ""}">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="font-extrabold text-ink">Summary</h2>
+            ${badge(PAYMENT_BADGES, o.payment_status, "Payment: ")}
+          </div>
+          <dl class="mt-4 space-y-2">
+            ${row("Order", esc(o.order_number))}
+            ${row("Date", esc(formatDate(o.created_at)))}
+            ${row("Subtotal", formatPrice(o.subtotal))}
+            ${row("Discount", formatPrice(o.discount))}
+            <div class="flex items-baseline justify-between border-t border-border pt-3"><dt class="font-bold">Total</dt><dd class="text-3xl font-extrabold">${formatPrice(o.total)}</dd></div>
+          </dl>
+          ${pay ? `<a href="/orders/${o.id}/pay" class="btn-primary mt-5 w-full">Pay now</a>` : ""}
+          ${paid ? `<a href="/orders/${o.id}/receipt" class="btn-secondary mt-5 w-full">View receipt</a>` : ""}
+        </aside>
+      </div>`;
+
+    fillCovers(root, o.items);
+  } catch (err) {
+    if (err.status === 404) {
+      root.innerHTML = emptyState("Order not found", "It may belong to another account.", "/orders", "Back to my orders");
+      return;
+    }
+    handleError(root, err);
+  }
+}
+
+// Order items have no photo, so look them up in the public product list
+async function fillCovers(root, items) {
+  const wanted = new Set(items.map((item) => item.product_id));
+  try {
+    for (let page = 1; wanted.size && page <= 5; page++) {
+      const { data } = await api(`/api/products?limit=48&page=${page}`);
+      for (const product of data.products) {
+        if (!wanted.delete(product.id)) continue;
+        root.querySelectorAll(`[data-product="${product.id}"]`).forEach((box) => {
+          box.innerHTML = coverHtml(product, true);
+        });
+      }
+      if (page >= data.pagination.totalPages) break;
+    }
+  } catch {
+    // keep the placeholders if the list cannot be loaded
+  }
+}
+
+const listRoot = document.getElementById("orders-root");
+const detailRoot = document.getElementById("order-root");
+if (listRoot) loadList(listRoot);
+if (detailRoot) loadDetail(detailRoot);
+

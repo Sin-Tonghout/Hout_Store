@@ -43,8 +43,8 @@ const STEP_BTN =
   'flex h-9 w-9 items-center justify-center text-ink-2 transition hover:bg-primary-50 hover:text-primary-600 active:scale-90 disabled:pointer-events-none disabled:opacity-40';
 
 function skeletonHtml() {
-  return `<div class="grid gap-6 lg:grid-cols-3" aria-busy="true">
-    <div class="${CARD} min-w-0 divide-y divide-border lg:col-span-2">
+  return `<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true">
+    <div class="${CARD} min-w-0 divide-y divide-border">
       ${[1, 2, 3]
         .map(
           () => `<div class="flex animate-pulse gap-4 p-5">
@@ -140,8 +140,8 @@ function renderCart(root, cart) {
       ? `<div class="mb-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">${icon('alert', 'h-4 w-4 shrink-0')} Some items were removed because they are no longer available.</div>`
       : '';
 
-  root.innerHTML = `${notice}<div class="grid gap-6 lg:grid-cols-3">
-    <ul class="${CARD} min-w-0 divide-y divide-border shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)] lg:col-span-2">
+  root.innerHTML = `${notice}<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <ul class="${CARD} min-w-0 divide-y divide-border shadow-[0_1px_2px_rgb(20_18_43/0.06),0_4px_12px_rgb(20_18_43/0.05)]">
       ${cart.items.map(itemHtml).join('')}
     </ul>
     ${summaryHtml(cart)}

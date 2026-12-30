@@ -70,19 +70,26 @@ function initials(name) {
 export function coverHtml(product, compact = false) {
   if (product.cover_image) {
     return `<img src="${esc(product.cover_image)}" alt="${esc(product.name)}" loading="lazy"
+      data-cover="${esc(product.name)}" data-compact="${compact ? "1" : ""}"
       class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-105" />`;
   }
-  const style = PLACEHOLDER_STYLES[product.id % PLACEHOLDER_STYLES.length];
-  const textSize = compact ? "text-sm" : "text-4xl";
-  const shapes = compact
-    ? ""
-    : `<span class="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/15 transition duration-500 ease-out group-hover:scale-125"></span>
-       <span class="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-black/10 transition duration-500 ease-out group-hover:scale-110"></span>`;
-  return `<div class="relative flex h-full w-full items-center justify-center overflow-hidden ${style.bg}">
-    ${shapes}
-    <span class="relative ${textSize} font-extrabold tracking-tight ${style.text}">${esc(initials(product.name))}</span>
-  </div>`;
+  return coverPlaceholder(product.name, compact);
 }
+
+function coverPlaceholder(name, compact) {
+  const label = compact
+    ? `<span class="text-sm font-bold">${esc(initials(name))}</span>`
+    : `<span class="line-clamp-2 px-6 text-center text-lg font-bold">${esc(name)}</span>`;
+  return `<div class="flex h-full w-full items-center justify-center bg-primary-50 text-primary-600">${label}</div>`;
+}
+
+// A photo that fails to load is replaced by the placeholder
+document.addEventListener("error", (event) => {
+  const img = event.target;
+  if (img instanceof HTMLImageElement && img.dataset.cover !== undefined) {
+    img.outerHTML = coverPlaceholder(img.dataset.cover, img.dataset.compact === "1");
+  }
+}, true);
 
 // The wrapper carries data-reveal so the card's own hover transition is not overridden.
 export function productCard(p) {
@@ -283,4 +290,32 @@ export function formatDateOnly(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+// auth-sync: keep the sign-in background in step from page to page
+document.getAnimations().forEach((animation) => {
+  if (animation.animationName?.startsWith("auth-")) animation.currentTime = Date.now();
+});
+
+// auth-products: show real products in the floating squares
+const flying = document.querySelectorAll(".auth-shapes span");
+if (flying.length) {
+  fetch("/api/products?limit=6")
+    .then((res) => res.json())
+    .then(({ data }) => {
+      if (!data.products.length) return;
+      flying.forEach((box, i) => {
+        const product = data.products[i % data.products.length];
+        if (product.cover_image) {
+          const img = document.createElement("img");
+          img.src = product.cover_image;
+          img.alt = "";
+          img.onerror = () => { box.textContent = product.name; };
+          box.replaceChildren(img);
+        } else {
+          box.textContent = product.name;
+        }
+      });
+    })
+    .catch(() => {}); // keep the plain squares
 }
