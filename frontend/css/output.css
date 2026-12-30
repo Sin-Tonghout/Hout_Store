@@ -255,17 +255,6 @@
   .pointer-events-none {
     pointer-events: none;
   }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
-  }
   .absolute {
     position: absolute;
   }
@@ -371,9 +360,6 @@
   .order-2 {
     order: 2;
   }
-  .order-first {
-    order: -9999;
-  }
   .col-span-full {
     grid-column: 1 / -1;
   }
@@ -424,9 +410,6 @@
   }
   .mt-auto {
     margin-top: auto;
-  }
-  .mr-auto {
-    margin-right: auto;
   }
   .mb-2 {
     margin-bottom: calc(var(--spacing) * 2);
@@ -490,9 +473,6 @@
   }
   .h-1 {
     height: var(--spacing);
-  }
-  .h-1\.5 {
-    height: calc(var(--spacing) * 1.5);
   }
   .h-2 {
     height: calc(var(--spacing) * 2);
@@ -804,9 +784,6 @@
   .grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid-cols-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .flex-col {
     flex-direction: column;
   }
@@ -992,26 +969,12 @@
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
   }
-  .border-b-4 {
-    border-bottom-style: var(--tw-border-style);
-    border-bottom-width: 4px;
-  }
-  .border-l-2 {
-    border-left-style: var(--tw-border-style);
-    border-left-width: 2px;
-  }
   .border-dashed {
     --tw-border-style: dashed;
     border-style: dashed;
   }
   .border-accent-500 {
     border-color: var(--color-accent-500);
-  }
-  .border-accent-500\/40 {
-    border-color: color-mix(in srgb, #d6451f 40%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--color-accent-500) 40%, transparent);
-    }
   }
   .border-amber-200 {
     border-color: var(--color-amber-200);
@@ -1046,12 +1009,6 @@
       border-color: color-mix(in oklab, var(--color-secondary-500) 30%, transparent);
     }
   }
-  .border-secondary-500\/40 {
-    border-color: color-mix(in srgb, #00857a 40%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--color-secondary-500) 40%, transparent);
-    }
-  }
   .border-success\/30 {
     border-color: color-mix(in srgb, #16a34a 30%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -1084,12 +1041,6 @@
   }
   .bg-accent-500 {
     background-color: var(--color-accent-500);
-  }
-  .bg-accent-500\/10 {
-    background-color: color-mix(in srgb, #d6451f 10%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-accent-500) 10%, transparent);
-    }
   }
   .bg-accent-500\/15 {
     background-color: color-mix(in srgb, #d6451f 15%, transparent);
@@ -1159,12 +1110,6 @@
   }
   .bg-secondary-500 {
     background-color: var(--color-secondary-500);
-  }
-  .bg-secondary-500\/10 {
-    background-color: color-mix(in srgb, #00857a 10%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-secondary-500) 10%, transparent);
-    }
   }
   .bg-secondary-500\/15 {
     background-color: color-mix(in srgb, #00857a 15%, transparent);
@@ -1476,9 +1421,6 @@
   .tracking-wider {
     --tw-tracking: var(--tracking-wider);
     letter-spacing: var(--tracking-wider);
-  }
-  .break-words {
-    overflow-wrap: break-word;
   }
   .whitespace-nowrap {
     white-space: nowrap;
@@ -1917,9 +1859,6 @@
     .sm\:right-6 {
       right: calc(var(--spacing) * 6);
     }
-    .sm\:mr-2 {
-      margin-right: calc(var(--spacing) * 2);
-    }
     .sm\:block {
       display: block;
     }
@@ -1929,14 +1868,8 @@
     .sm\:inline {
       display: inline;
     }
-    .sm\:table-cell {
-      display: table-cell;
-    }
     .sm\:w-14 {
       width: calc(var(--spacing) * 14);
-    }
-    .sm\:w-56 {
-      width: calc(var(--spacing) * 56);
     }
     .sm\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1976,9 +1909,6 @@
     }
     .sm\:py-24 {
       padding-block: calc(var(--spacing) * 24);
-    }
-    .sm\:text-right {
-      text-align: right;
     }
     .sm\:text-3xl {
       font-size: var(--text-3xl);
@@ -2088,9 +2018,6 @@
     }
     .lg\:order-2 {
       order: 2;
-    }
-    .lg\:order-none {
-      order: 0;
     }
     .lg\:col-span-2 {
       grid-column: span 2 / span 2;
